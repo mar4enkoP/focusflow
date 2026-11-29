@@ -20,8 +20,39 @@ const appearance = useAppearanceStore()
 const access = useWorkspaceAccessStore()
 const motionPreference = window.matchMedia?.('(prefers-reduced-motion: reduce)')
 const reducedMotion = ref(motionPreference?.matches ?? false)
+const appShell = ref<HTMLElement>()
+let languageLightAnimations: Animation[] = []
+function stopLanguageLight() {
+  languageLightAnimations.forEach((animation) => animation.cancel())
+  languageLightAnimations = []
+}
+function respondToLanguage() {
+  if (reducedMotion.value) return
+  const sources = [
+    ...(appShell.value?.querySelectorAll<HTMLElement>('.focus-backdrop:not(.light-concealed)') ??
+      []),
+  ]
+  const filters = sources.map((source) => getComputedStyle(source).filter)
+  stopLanguageLight()
+  // Brightness only: leave the source's geometry, position and motion clock untouched.
+  languageLightAnimations = sources.flatMap((source, index) => {
+    if (!source.animate) return []
+    return [
+      source.animate(
+        [
+          { filter: filters[index] === 'none' ? 'brightness(1)' : filters[index], offset: 0 },
+          { filter: 'brightness(1.16)', offset: 0.3 },
+          { filter: 'brightness(1)', offset: 1 },
+        ],
+        { duration: 620, easing: 'ease-in-out' },
+      ),
+    ]
+  })
+}
+onUnmounted(stopLanguageLight)
 function syncMotionPreference() {
   reducedMotion.value = motionPreference?.matches ?? false
+  if (reducedMotion.value) stopLanguageLight()
 }
 onMounted(() => motionPreference?.addEventListener('change', syncMotionPreference))
 onUnmounted(() => motionPreference?.removeEventListener('change', syncMotionPreference))
@@ -198,6 +229,7 @@ function save(input: TaskInput) {
 </script>
 <template>
   <div
+    ref="appShell"
     class="app-shell"
     :class="{
       'list-arrival': listArrival,
@@ -242,6 +274,7 @@ function save(input: TaskInput) {
         ><AppIcon name="brand" />{{ t('FocusFlow') }}</a
       >
       <WorkspaceTools
+        @language-motion="respondToLanguage"
         :theme-locked="welcome"
         :key="access.generation + String(access.canEdit)"
         @focus="focus"
