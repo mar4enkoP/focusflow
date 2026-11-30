@@ -2,11 +2,28 @@
 
 ## Reference and intent
 
-Use the running application and [current UI captures](docs/media/README.md) as the visual reference. The earlier external design collage was removed because its source and redistribution terms could not be established.
+Use the running application as the current visual reference.
+[Historical captures](docs/media/README.md) show an earlier v1.1.0 candidate. The earlier external design collage was removed because its source and redistribution terms could not be established.
 
 The product should feel like a premium, calm, minimalist desktop productivity tool.
 Optimize first for 1440×900 and 1920×1080 screens. Avoid tablet-sized controls,
 oversized cards, and a mobile interface stretched across a desktop.
+
+## Implemented Settings design
+
+Language is the first/default section, followed by Appearance, Data & recovery,
+Music and Notifications. Language cards are ordered English, Deutsch, Русский.
+Confirmation temporarily replaces the Settings interior on its existing glass
+surface; it does not fade/remount the application. Sidebar labels wrap readably.
+
+Classic/Horizon cards sit side by side. Whole-card selection uses subtle contour
+lighting and an applying spinner followed by applied status. Scene and card motion
+share timing. Language/data controls use compact glass rows. Music and
+Notifications are placeholders only.
+
+These patterns supersede older references below to separate music/appearance
+buttons beside the task dock. The remaining layout guidance records design targets,
+not evidence of current visual verification.
 
 ## Full-viewport composition
 
@@ -102,4 +119,4 @@ reference's individual screen frames as permanent dashboard cards.
 Use reusable Vue components and scoped SCSS where appropriate, with shared tokens for
 spacing, colors, typography, borders, and animation. Keep task/timer behavior separate
 from visual components. Implement visual states as their roadmap milestones arrive;
-this document specifies future design and does not authorize feature implementation.
+historical design targets do not authorize new features or override the implemented Settings patterns above.

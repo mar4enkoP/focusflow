@@ -1,10 +1,34 @@
-# Final publication review
+# Publication review and historical audit
 
-> Superseded findings are retained below as audit history. See [resolved implementation](RESOLVED.md) for the current v1.1.0 state.
+## Current documentation status — 2026-11-30
 
-> Continuation status, 2026-11-23: email and reference/asset decisions are settled.
-> See [final verification](VERIFICATION.md) for the current working-tree checks;
-> the publication gates below describe the earlier review.
+v1.0.0 and v1.1.0 are officially published. v1.2.0 — Localization & Settings
+is implemented locally and being prepared for release. Notification Sounds is
+planned for v1.3.0; Music & Atmosphere for v1.4.0. Neither audio feature exists yet.
+Package/lockfile metadata still says 1.1.0; changing it is outside this
+documentation-only update. No current test, build, security audit or deployment
+parity result is claimed.
+
+The public-viewing/no-general-license decision remains unchanged. Historical
+email exposure and reference/asset decisions were settled in the 2026-11-23
+continuation; they are not reopened as publication gates here. The unverified
+reference collage was removed and the two-wave mark independently constructed.
+The FocusFlow SVG favicon replaced the Vue scaffold icon. The intended
+copyright-holder spelling remains documented as pending confirmation.
+
+RESOLVED.md and VERIFICATION.md are absent from this checkout/current public
+master. References to them have been removed rather than replaced with invented
+evidence. The historical capture.mjs and social-preview.png are also absent.
+See [historical media notes](../media/README.md) and the
+[current changelog](../../CHANGELOG.md).
+
+## Historical audit — 2026-11-20, with later annotations
+
+Everything below records the earlier audit context. Statements such as “current”,
+“today”, “before publication”, asset absence, dependency versions, test totals and
+publication gates refer to that historical tree. They are not current blockers
+or evidence for v1.2.0. The settled decisions above supersede historical requests
+for email/asset approval. Old screenshots do not represent the current interface.
 
 > Favicon follow-up: the current application now uses public/favicon-v1.1.0.svg, with
 > the current two-wave header path in white on #09090b. The Vue ICO was removed.
@@ -101,7 +125,7 @@ Previously completed verification for this unchanged application candidate remai
 Oxlint, and Prettier. This follow-up checks documentation formatting and links.
 Browser support outside Chromium and hosted commit parity remain unverified.
 
-## Final publication gates
+## Historical publication gates (superseded where settled above)
 
 - Confirm the intended copyright-holder spelling.
 - Accept historical personal-email visibility.

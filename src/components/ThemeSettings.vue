@@ -40,12 +40,22 @@ const appearance = useAppearanceStore()
             </span>
             <span class="selection" aria-hidden="true">
               <Transition name="theme-status">
-                <svg v-if="appearance.theme === option && appearance.applying"
-                  key="applying" class="selection-spinner" viewBox="0 0 20 20" fill="none">
+                <svg
+                  v-if="appearance.theme === option && appearance.applying"
+                  key="applying"
+                  class="selection-spinner"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                >
                   <circle cx="10" cy="10" r="7" class="spinner-track" />
                   <path d="M10 3a7 7 0 0 1 7 7" />
                 </svg>
-                <span v-else-if="appearance.theme === option" key="applied" class="selection-text">{{ t('Applied') }}</span>
+                <span
+                  v-else-if="appearance.theme === option"
+                  key="applied"
+                  class="selection-text"
+                  >{{ t('Applied') }}</span
+                >
               </Transition>
             </span>
           </span>
@@ -78,7 +88,11 @@ const appearance = useAppearanceStore()
   margin: 0;
   border: 0;
 }
-.theme-option { position: relative; min-width: 0; cursor: pointer; }
+.theme-option {
+  position: relative;
+  min-width: 0;
+  cursor: pointer;
+}
 input {
   position: absolute;
   inset: 0;
@@ -98,7 +112,9 @@ input {
   border-radius: 12px;
   background: var(--glass-fill);
   box-shadow: var(--glass-highlight);
-  transition: border-color var(--theme-fade-out) ease, box-shadow var(--theme-fade-out) ease;
+  transition:
+    border-color var(--theme-fade-out) ease,
+    box-shadow var(--theme-fade-out) ease;
 }
 .theme-preview {
   position: absolute;
@@ -148,7 +164,9 @@ input {
   color: var(--muted);
   pointer-events: none;
 }
-.selection > * { grid-area: 1 / 1; }
+.selection > * {
+  grid-area: 1 / 1;
+}
 .selection-text {
   font-size: 10px;
   font-weight: 400;
@@ -156,9 +174,13 @@ input {
   text-align: center;
 }
 .theme-status-enter-active,
-.theme-status-leave-active { transition: opacity 160ms ease; }
+.theme-status-leave-active {
+  transition: opacity 160ms ease;
+}
 .theme-status-enter-from,
-.theme-status-leave-to { opacity: 0; }
+.theme-status-leave-to {
+  opacity: 0;
+}
 .selection-spinner {
   width: 20px;
   height: 20px;
@@ -168,11 +190,20 @@ input {
   stroke-linecap: round;
   animation: selection-spin 850ms linear infinite;
 }
-.spinner-track { opacity: .18; }
-@keyframes selection-spin { to { transform: rotate(360deg); } }
+.spinner-track {
+  opacity: 0.18;
+}
+@keyframes selection-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 input:checked + .theme-card {
   border-color: #ffffff26;
-  box-shadow: inset 0 0 20px #ffffff09, inset 0 1px 0 #ffffff14, 0 0 18px #ffffff14;
+  box-shadow:
+    inset 0 0 20px #ffffff09,
+    inset 0 1px 0 #ffffff14,
+    0 0 18px #ffffff14;
   transition-duration: var(--theme-reveal);
   transition-delay: var(--theme-fade-out);
 }
@@ -204,21 +235,35 @@ input:focus-visible + .theme-card {
   gap: 8px;
   font-size: 11px;
   color: var(--muted);
-  svg { width: 15px; height: 15px; flex-shrink: 0; }
+  svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
 }
 .theme-options:disabled {
-  .theme-card { opacity: .5; }
-  input, .theme-option { cursor: not-allowed; }
+  .theme-card {
+    opacity: 0.5;
+  }
+  input,
+  .theme-option {
+    cursor: not-allowed;
+  }
 }
-.theme-hint, .theme-notice {
+.theme-hint,
+.theme-notice {
   color: var(--muted);
   font-size: 11px;
   line-height: 1.6;
   margin: 16px 0 0;
 }
-.theme-hint { min-height: 3.2em; }
+.theme-hint {
+  min-height: 3.2em;
+}
 @container (max-width: 360px) {
-  .theme-card { height: 216px; }
+  .theme-card {
+    height: 216px;
+  }
   .theme-label {
     height: 68px;
     grid-template-columns: minmax(0, 1fr);
@@ -227,7 +272,13 @@ input:focus-visible + .theme-card {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .selection-spinner { animation: none; }
-  .theme-card, .theme-status-enter-active, .theme-status-leave-active { transition: none; }
+  .selection-spinner {
+    animation: none;
+  }
+  .theme-card,
+  .theme-status-enter-active,
+  .theme-status-leave-active {
+    transition: none;
+  }
 }
 </style>

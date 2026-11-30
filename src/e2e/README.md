@@ -21,6 +21,14 @@ To keep browser downloads inside this repository on Windows, set
 and running tests. CI also uses this setting. Generated reports and browser files
 are ignored by Git.
 
+## v1.2.0 evidence scope
+
+Settings scenarios cover theme locking/selection, backups and confirmed Russian
+switching with persistence. Settings opens on Language; theme scenarios explicitly
+select Appearance. Unit/component tests additionally cover German lookup,
+preferences, confirmation/cancellation and theme status. This is not exhaustive
+three-language browser coverage. No tests were run for this documentation update.
+
 ## What is checked
 
 - Simultaneous startup exposes exactly one writable tab.

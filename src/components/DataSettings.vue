@@ -109,13 +109,17 @@ function confirm() {
   border: 1px solid var(--glass-edge);
   border-radius: 10px;
   background: linear-gradient(120deg, #ffffff04, #ffffff01);
-  box-shadow: var(--glass-highlight), 0 4px 12px #00000008;
+  box-shadow:
+    var(--glass-highlight),
+    0 4px 12px #00000008;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.3;
-  letter-spacing: -.15px;
+  letter-spacing: -0.15px;
   text-align: left;
-  transition: color 200ms ease, border-color 240ms ease;
+  transition:
+    color 200ms ease,
+    border-color 240ms ease;
 
   &::before {
     content: '';
@@ -134,10 +138,17 @@ function confirm() {
     color: var(--text);
     background: linear-gradient(120deg, #ffffff04, #ffffff01);
     border-color: var(--form-glass-edge);
-    &::before { opacity: .65; }
-    .action-arrow { opacity: 1; transform: translateX(2px); }
+    &::before {
+      opacity: 0.65;
+    }
+    .action-arrow {
+      opacity: 1;
+      transform: translateX(2px);
+    }
   }
-  &:focus-visible { outline-offset: -3px; }
+  &:focus-visible {
+    outline-offset: -3px;
+  }
   span {
     min-width: 0;
     overflow-wrap: anywhere;
@@ -150,17 +161,23 @@ function confirm() {
   .action-arrow {
     width: 13px;
     height: 13px;
-    opacity: .45;
-    transition: opacity 200ms ease, transform 240ms var(--motion-ease);
+    opacity: 0.45;
+    transition:
+      opacity 200ms ease,
+      transform 240ms var(--motion-ease);
   }
 }
 @media (max-width: 560px) {
-  .data-actions button { min-height: 52px; }
+  .data-actions button {
+    min-height: 52px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .data-actions button,
   .data-actions button::before,
-  .data-actions button .action-arrow { transition: none; }
+  .data-actions button .action-arrow {
+    transition: none;
+  }
 }
 .confirmation {
   margin-top: 20px;

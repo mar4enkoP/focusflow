@@ -54,7 +54,10 @@ describe('appearance preferences', () => {
       expect(wrapper.emitted('active')?.slice(-1)[0]).toEqual([true, 'Data'])
       expect(wrapper.get('aside button').text()).toBe('Language')
       expect(wrapper.find('.language-options').exists()).toBe(true)
-      await wrapper.findAll('aside button').find((button) => button.text() === 'Appearance')!.trigger('click')
+      await wrapper
+        .findAll('aside button')
+        .find((button) => button.text() === 'Appearance')!
+        .trigger('click')
       expect(wrapper.emitted('active')?.slice(-1)[0]).toEqual([true, 'Appearance'])
       await wrapper.get('input[value="1"]').setValue(true)
       expect(useAppearanceStore().theme).toBe('1')

@@ -20,7 +20,11 @@ describe('language confirmation', () => {
     const wrapper = settings()
     try {
       const originalSettings = wrapper.get('.settings-layout').element
-      expect(wrapper.findAll('.language-option-name').map((name) => name.text())).toEqual(['English', 'Deutsch', 'Русский'])
+      expect(wrapper.findAll('.language-option-name').map((name) => name.text())).toEqual([
+        'English',
+        'Deutsch',
+        'Русский',
+      ])
       await wrapper.get('.language-options button:nth-child(2)').trigger('click')
       expect(wrapper.get('.settings-layout').classes()).toContain('preview-hidden')
       expect(wrapper.emitted('preview')?.[0]).toEqual([true])

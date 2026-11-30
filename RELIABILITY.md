@@ -85,7 +85,19 @@ Referrer-Policy: no-referrer
 Serve through HTTPS (localhost is supported for development). Web Locks remains
 required for safe editing. No schema migration or lock protocol change is introduced.
 
-## Verification — 2026-11-13
+## Localization and appearance
+
+English, Russian and German preferences persist; German sets document language to
+de-DE. Language confirmation updates content before revealing Settings, without
+reloading tasks or timers. Cancellation preserves the preference. Theme status,
+card glow and scene transitions share timing and respect reduced motion.
+These changes do not introduce a storage schema or ownership protocol change.
+Notification sounds and background music are not implemented.
+
+## Historical verification — 2026-11-13
+
+These results describe the historical revision only, not v1.2.0.
+No verification commands were run during this documentation synchronization.
 
 - 170 unit/integration tests passed in 17 files.
 - 11 Chromium production E2E tests passed, runner exit code 0.

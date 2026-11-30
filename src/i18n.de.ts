@@ -1,10 +1,10 @@
 export const de: Record<string, string> = {
   Applied: 'Angewendet',
-  'Horizon': 'Horizont',
+  Horizon: 'Horizont',
   'Soft warm light': 'Sanftes, warmes Licht',
   'A red horizon': 'Rotes Lichtband',
-  'Select': 'Wählen',
-  'Selected': 'Gewählt',
+  Select: 'Wählen',
+  Selected: 'Gewählt',
   'Interface language': 'Sprache der Oberfläche',
   Back: 'Zurück',
   'Apply language': 'Sprache übernehmen',

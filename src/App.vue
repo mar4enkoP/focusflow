@@ -562,7 +562,9 @@ function save(input: TaskInput) {
   transition: opacity var(--theme-fade-out) ease-in;
 }
 :deep(.radiant-emission),
-:deep(.light-concealed .radiant-emission) { transform: none; }
+:deep(.light-concealed .radiant-emission) {
+  transform: none;
+}
 :deep(.radiant-atmosphere) {
   opacity: 1;
   transform: scaleY(1);

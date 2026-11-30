@@ -127,7 +127,9 @@ const section = defineModel<'Appearance' | 'Data' | 'Language' | 'Music' | 'Noti
               :aria-pressed="language === locale"
               @click="requestLanguage(locale, $event)"
             >
-              <span class="language-option-code" aria-hidden="true">{{ locale.toUpperCase() }}</span>
+              <span class="language-option-code" aria-hidden="true">{{
+                locale.toUpperCase()
+              }}</span>
               <span class="language-option-name" :lang="locale">{{ languageNames[locale] }}</span>
               <span class="language-option-mark" aria-hidden="true">
                 <AppIcon :name="language === locale ? 'check' : 'arrow'" />
@@ -351,10 +353,14 @@ button.preview-apply {
     border: 1px solid var(--glass-edge);
     border-radius: 10px;
     background: linear-gradient(120deg, #ffffff04, #ffffff01);
-    box-shadow: var(--glass-highlight), 0 4px 12px #00000008;
+    box-shadow:
+      var(--glass-highlight),
+      0 4px 12px #00000008;
     color: var(--muted);
     text-align: left;
-    transition: color 200ms ease, border-color 240ms ease;
+    transition:
+      color 200ms ease,
+      border-color 240ms ease;
 
     // The highlight belongs to the row; typography and layout stay still.
     &::before {
@@ -374,15 +380,26 @@ button.preview-apply {
       color: var(--text);
       background: linear-gradient(120deg, #ffffff04, #ffffff01);
       border-color: var(--form-glass-edge);
-      &::before { opacity: .65; }
-      .language-option-mark { opacity: 1; transform: translateX(2px); }
+      &::before {
+        opacity: 0.65;
+      }
+      .language-option-mark {
+        opacity: 1;
+        transform: translateX(2px);
+      }
     }
-    &:focus-visible { outline-offset: -3px; }
+    &:focus-visible {
+      outline-offset: -3px;
+    }
     &[aria-pressed='true'] {
       color: var(--text);
       border-color: #ffffff0c;
-      &::before { opacity: 1; }
-      .language-option-code { color: #ded7ce; }
+      &::before {
+        opacity: 1;
+      }
+      .language-option-code {
+        color: #ded7ce;
+      }
       .language-option-mark {
         opacity: 1;
         transform: none;
@@ -397,7 +414,7 @@ button.preview-apply {
   color: #8f8b94;
   font-size: 10px;
   font-weight: 500;
-  letter-spacing: .14em;
+  letter-spacing: 0.14em;
   font-variant-numeric: tabular-nums;
   transition: color 200ms ease;
 }
@@ -407,7 +424,7 @@ button.preview-apply {
   font-size: 14px;
   font-weight: 400;
   line-height: 1.3;
-  letter-spacing: -.15px;
+  letter-spacing: -0.15px;
 }
 .language-option-mark {
   display: grid;
@@ -417,9 +434,15 @@ button.preview-apply {
   border: 1px solid transparent;
   border-radius: 50%;
   color: var(--muted);
-  opacity: .45;
-  transition: opacity 200ms ease, transform 240ms var(--motion-ease), background 200ms ease;
-  svg { width: 13px; height: 13px; }
+  opacity: 0.45;
+  transition:
+    opacity 200ms ease,
+    transform 240ms var(--motion-ease),
+    background 200ms ease;
+  svg {
+    width: 13px;
+    height: 13px;
+  }
 }
 @media (max-width: 560px) {
   .language-options button {
@@ -432,7 +455,9 @@ button.preview-apply {
   .language-options button,
   .language-options button::before,
   .language-option-code,
-  .language-option-mark { transition: none; }
+  .language-option-mark {
+    transition: none;
+  }
 }
 
 .coming-soon {
@@ -475,7 +500,10 @@ aside {
     background: transparent;
     border-color: transparent;
     color: var(--muted);
-    transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+    transition:
+      background 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease;
 
     &:hover {
       color: var(--text);

@@ -24,16 +24,30 @@ FocusFlow is a minimalist, desktop-first productivity application. Follow
 - Do not integrate paid APIs without explicit permission. Keep manual workflows usable
   when optional services are unavailable.
 
-## Existing foundation
+## Current architecture
 
-The project uses ESM, Vite's Vue plugin, the `@` alias for `src`, and TypeScript
-configurations for application, Node tooling, and tests. Pinia is registered in
-`src/main.ts`. Vitest uses jsdom and Vue Test Utils. Sass is installed, but the starter
-does not yet use SCSS. ESLint uses a flat TypeScript configuration with Vue, Vitest,
-Oxlint integration, and Prettier compatibility. Prettier uses single quotes, no
-semicolons, and a 100-character print width.
+This is an implemented local-first application, not a Vue starter.
+Read the roadmap status notes before treating old requirements as future scope.
 
-The source currently contains a starter `App.vue`, an example counter store, and one
-component smoke test. The roadmap describes future work, not implemented features.
-Keep tests inside `src/**/__tests__/` with files directly in each such directory to
-match the current TypeScript and ESLint test patterns.
+- src/main.ts creates Vue/Pinia and starts workspace ownership. Root.vue,
+  AppBoundary.vue and errorRecovery.ts provide recovery boundaries.
+- App.vue coordinates onboarding, tasks, focus, workspace panels and lighting.
+- Pinia stores own tasks, timer, focus history, task memory, planner, deletion undo,
+  appearance and workspace access. The leftover counter store is not the architecture.
+- workspace.ts, workspaceOwnership.ts, persistence.ts and workspaceTransfer.ts
+  handle ownership, hydration, validated storage and backups. Preserve write guards,
+  corruption protection and timer reliability.
+- planning.ts, estimation.ts and analytics.ts contain domain calculations.
+  composables/useTimerPulse.ts schedules timer synchronization.
+- components/ contains Vue presentation; assets/ contains SCSS tokens and shared
+  styles; visuals/ contains geometry and motion helpers, including theme timing.
+- i18n.ts uses English source-string lookup and Russian translations; i18n.de.ts
+  supplies German. Preserve English defaults, language storage keys and user text.
+- Settings opens on Language. Classic/Horizon retain their existing stored theme IDs.
+  Music and Notifications are development placeholders, not audio features.
+
+Tooling uses ESM, Vite's Vue plugin, the @ alias, TypeScript, Pinia, scoped SCSS,
+Vitest/jsdom/Vue Test Utils, Playwright Chromium, flat ESLint, Oxlint and Prettier.
+Prettier uses single quotes, no semicolons and a 100-character print width.
+Keep tests directly inside src/**/**tests**/ to match tooling patterns.
+Historical audit totals and screenshots do not verify a new change.
