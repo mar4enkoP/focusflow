@@ -77,7 +77,7 @@ const section = defineModel<'Appearance' | 'Data' | 'Language' | 'Music' | 'Noti
     >
       <aside :aria-label="t('Settings sections')">
         <button
-          v-for="item in ['Appearance', 'Language', 'Data', 'Music', 'Notifications'] as const"
+          v-for="item in ['Language', 'Appearance', 'Data', 'Music', 'Notifications'] as const"
           :key="item"
           type="button"
           :aria-pressed="section === item"

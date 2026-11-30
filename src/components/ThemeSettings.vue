@@ -1,7 +1,9 @@
 <script setup lang="ts">
 defineProps<{ themeLocked?: boolean }>()
 import AppIcon from './AppIcon.vue'
+import ThemeLightPreview from './ThemeLightPreview.vue'
 import { t } from '@/i18n'
+import { themeMotionStyle } from '@/visuals/themeTransition'
 import { useId } from 'vue'
 import { useAppearanceStore } from '@/stores/appearance'
 const id = useId()
@@ -9,7 +11,7 @@ const appearance = useAppearanceStore()
 </script>
 
 <template>
-  <div class="theme-choice">
+  <div class="theme-choice" :style="themeMotionStyle">
     <div v-if="themeLocked" class="theme-lock" :aria-label="t('Themes locked')">
       <span class="lock-message"><AppIcon name="lock" />{{ t('Themes locked') }}</span>
     </div>
@@ -24,52 +26,29 @@ const appearance = useAppearanceStore()
           type="radio"
           name="light-theme"
           :value="option"
-          :aria-label="t(option === '2' ? 'Classic' : 'Ember')"
+          :aria-label="t(option === '2' ? 'Classic' : 'Horizon')"
           :checked="appearance.theme === option"
           @change="appearance.selectTheme(option)"
         />
         <span class="theme-card">
-          <span class="theme-preview" :data-theme="option" aria-hidden="true">
-            <svg viewBox="0 0 200 120" fill="none">
-              <defs>
-                <linearGradient
-                  :id="id + option"
-                  gradientUnits="userSpaceOnUse"
-                  x1="10"
-                  y1="0"
-                  x2="190"
-                  y2="0"
-                >
-                  <stop stop-color="#ef3340" stop-opacity="0" />
-                  <stop offset=".3" stop-color="#ff6736" />
-                  <stop offset=".55" stop-color="#ffe2a8" />
-                  <stop offset=".8" stop-color="#ff7635" />
-                  <stop offset="1" stop-color="#ef3340" stop-opacity="0" />
-                </linearGradient>
-              </defs>
-              <g :stroke="`url(#${id + option})`">
-                <path
-                  class="preview-glow"
-                  :d="option === '1' ? 'M10 84H190' : 'M18 44C25 104 161 110 182 34'"
-                />
-                <path
-                  class="preview-core"
-                  :d="option === '1' ? 'M10 84H190' : 'M18 44C25 104 161 110 182 34'"
-                />
-              </g>
-            </svg>
+          <span class="theme-preview">
+            <ThemeLightPreview :theme="option" :selected="appearance.theme === option" />
           </span>
-          <span class="theme-label"
-            >{{ t(option === '2' ? 'Classic' : 'Ember')
-            }}<span class="selection" aria-hidden="true">
-              <template v-if="appearance.theme === option">
-                <span v-if="appearance.applying" class="applying"
-                  >{{ t('Applying') }}<span class="progress"
-                /></span>
-                <span v-else class="applied">{{ t('✓ Active') }}</span>
-              </template>
-            </span></span
-          >
+          <span class="theme-label">
+            <span class="theme-name" :title="t(option === '2' ? 'Classic' : 'Horizon')">
+              {{ t(option === '2' ? 'Classic' : 'Horizon') }}
+            </span>
+            <span class="selection" aria-hidden="true">
+              <Transition name="theme-status">
+                <svg v-if="appearance.theme === option && appearance.applying"
+                  key="applying" class="selection-spinner" viewBox="0 0 20 20" fill="none">
+                  <circle cx="10" cy="10" r="7" class="spinner-track" />
+                  <path d="M10 3a7 7 0 0 1 7 7" />
+                </svg>
+                <span v-else-if="appearance.theme === option" key="applied" class="selection-text">{{ t('Applied') }}</span>
+              </Transition>
+            </span>
+          </span>
         </span>
       </label>
     </fieldset>
@@ -88,19 +67,135 @@ const appearance = useAppearanceStore()
   position: relative;
   margin-top: 20px;
   isolation: isolate;
+  container-type: inline-size;
+}
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.theme-option { position: relative; min-width: 0; cursor: pointer; }
+input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.theme-card {
+  position: relative;
+  display: block;
+  height: 180px;
+  overflow: hidden;
+  border: 1px solid var(--glass-edge);
+  border-radius: 12px;
+  background: var(--glass-fill);
+  box-shadow: var(--glass-highlight);
+  transition: border-color var(--theme-fade-out) ease, box-shadow var(--theme-fade-out) ease;
+}
+.theme-preview {
+  position: absolute;
+  inset: -26px 0 0;
+  display: block;
+  pointer-events: none;
+}
+.theme-label {
+  position: absolute;
+  inset: auto 0 0;
+  height: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 82px;
+  align-items: center;
+  gap: 12px;
+  // Balance the content against the transparent upper edge of the glass fade.
+  padding: 16px 12px 8px;
+  isolation: isolate;
+  // An edge-to-edge optical fade, not a second bordered card.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--form-glass-fill);
+    -webkit-backdrop-filter: blur(14px) saturate(110%);
+    backdrop-filter: blur(14px) saturate(110%);
+    mask-image: linear-gradient(transparent, #000 10px);
+  }
+}
+.theme-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text);
+}
+.selection {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  min-width: 0;
+  height: 24px;
+  margin-right: 4px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.selection > * { grid-area: 1 / 1; }
+.selection-text {
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 14px;
+  text-align: center;
+}
+.theme-status-enter-active,
+.theme-status-leave-active { transition: opacity 160ms ease; }
+.theme-status-enter-from,
+.theme-status-leave-to { opacity: 0; }
+.selection-spinner {
+  width: 20px;
+  height: 20px;
+  color: var(--text);
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  animation: selection-spin 850ms linear infinite;
+}
+.spinner-track { opacity: .18; }
+@keyframes selection-spin { to { transform: rotate(360deg); } }
+input:checked + .theme-card {
+  border-color: #ffffff26;
+  box-shadow: inset 0 0 20px #ffffff09, inset 0 1px 0 #ffffff14, 0 0 18px #ffffff14;
+  transition-duration: var(--theme-reveal);
+  transition-delay: var(--theme-fade-out);
+}
+.theme-option:hover input:not(:disabled):not(:checked) + .theme-card {
+  border-color: #ffffff24;
+}
+input:focus-visible + .theme-card {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
 }
 .theme-lock {
   position: absolute;
-  z-index: 2;
   inset: 0;
+  z-index: 2;
   display: grid;
   place-items: center;
+  padding: 16px;
+  border: 1px solid var(--glass-edge);
   border-radius: 12px;
-  color: var(--text);
   background: rgb(18 16 20 / 22%);
-  border: 1px solid #ffffff14;
+  -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
-  box-shadow: inset 0 1px 0 #ffffff08;
+  box-shadow: var(--glass-highlight);
   cursor: not-allowed;
 }
 .lock-message {
@@ -108,144 +203,31 @@ const appearance = useAppearanceStore()
   align-items: center;
   gap: 8px;
   font-size: 11px;
-  font-weight: 400;
   color: var(--muted);
-  svg {
-    width: 15px;
-    height: 15px;
-  }
+  svg { width: 15px; height: 15px; flex-shrink: 0; }
 }
 .theme-options:disabled {
-  .theme-card {
-    opacity: 0.5;
-  }
-  input,
-  .theme-option {
-    cursor: not-allowed;
-  }
+  .theme-card { opacity: .5; }
+  input, .theme-option { cursor: not-allowed; }
 }
-.theme-options {
-  border: 0;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-legend {
-  color: var(--muted);
-  font-size: 12px;
-  margin-bottom: 12px;
-}
-.theme-option {
-  position: relative;
-  cursor: pointer;
-  min-width: 0;
-}
-input {
-  position: absolute;
-  opacity: 0;
-  inset: 0;
-  z-index: 1;
-  margin: 0;
-  cursor: pointer;
-  width: 100%;
-  height: 100%;
-}
-.theme-card {
-  display: block;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  overflow: hidden;
-  background: var(--glass-fill);
-  transition: border-color 160ms;
-}
-input:checked + .theme-card {
-  border-color: #d18d64;
-}
-input:focus-visible + .theme-card {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 3px;
-}
-.theme-option:hover .theme-card {
-  border-color: #bca397;
-}
-.theme-preview {
-  display: block;
-  height: 132px;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 50% 80%, #a4311714, transparent 70%);
-  svg {
-    width: 100%;
-    height: 100%;
-  }
-  .preview-glow {
-    stroke-width: 15px;
-    filter: blur(10px);
-    opacity: 0.65;
-  }
-  .preview-core {
-    stroke-width: 1.5px;
-    filter: blur(0.5px);
-  }
-  &[data-theme='2'] .preview-glow {
-    stroke-width: 23px;
-    filter: blur(12px);
-  }
-}
-.theme-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px;
-  font-size: 12px;
-}
-.selection {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-width: 16px;
-  height: 16px;
-}
-.applied {
-  font-size: 10px;
-  color: #e7b38d;
-  white-space: nowrap;
-}
-.applying {
-  position: relative;
-  font-size: 10px;
-  color: var(--muted);
-  padding-bottom: 5px;
-}
-.progress {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  height: 1px;
-  width: 100%;
-  background: #e7b38d;
-  transform-origin: left;
-  animation: apply-progress 2.4s ease-in-out both;
-}
-@keyframes apply-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .progress {
-    animation: none;
-  }
-}
-.theme-hint,
-.theme-notice {
+.theme-hint, .theme-notice {
   color: var(--muted);
   font-size: 11px;
   line-height: 1.6;
   margin: 16px 0 0;
+}
+.theme-hint { min-height: 3.2em; }
+@container (max-width: 360px) {
+  .theme-card { height: 216px; }
+  .theme-label {
+    height: 68px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 16px 24px;
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .selection-spinner { animation: none; }
+  .theme-card, .theme-status-enter-active, .theme-status-leave-active { transition: none; }
 }
 </style>

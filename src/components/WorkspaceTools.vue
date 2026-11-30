@@ -19,7 +19,7 @@ const emit = defineEmits<{
 const opened = ref<'Planner' | 'Analytics' | 'Settings'>()
 const languagePreview = ref(false)
 const settingsSection = ref<'Appearance' | 'Data' | 'Language' | 'Music' | 'Notifications'>(
-  'Appearance',
+  'Language',
 )
 watch(
   [opened, settingsSection],
@@ -41,6 +41,7 @@ async function open(panel: 'Planner' | 'Analytics' | 'Settings', event: MouseEve
     close()
     return
   }
+  if (panel === 'Settings') settingsSection.value = 'Language'
   opened.value = panel
   await nextTick()
   dialog.value?.showPopover?.()
