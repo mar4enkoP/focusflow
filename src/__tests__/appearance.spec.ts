@@ -44,7 +44,10 @@ describe('appearance preferences', () => {
     expect(store.notice).toContain('сохранить')
   })
   it('offers both themes in settings and restores focus on Escape', async () => {
-    const wrapper = mount(WorkspaceTools, { attachTo: document.body })
+    const wrapper = mount(WorkspaceTools, {
+      attachTo: document.body,
+      global: { plugins: [createPinia()] },
+    })
     try {
       const opener = wrapper.get('button[aria-label="Settings"]')
       await opener.trigger('click')

@@ -14,8 +14,10 @@ const emit = defineEmits<{
   focus: [id: string]
   active: [value: boolean, panel?: 'Planner' | 'Analytics' | 'Appearance' | 'Data']
   tasks: []
+  'language-motion': []
 }>()
 const opened = ref<'Planner' | 'Analytics' | 'Settings'>()
+const languagePreview = ref(false)
 const settingsSection = ref<'Appearance' | 'Data' | 'Language' | 'Music' | 'Notifications'>(
   'Appearance',
 )
@@ -131,7 +133,7 @@ function showTasks() {
     @keydown.esc.prevent.stop="close"
   >
     <div class="panel-content">
-      <div class="heading">
+      <div class="heading" :class="{ 'preview-hidden': languagePreview }" :inert="languagePreview">
         <h2 id="tool-title">
           <AppIcon
             :name="opened === 'Planner' ? 'list' : opened === 'Settings' ? 'settings' : 'chart'"
@@ -143,7 +145,13 @@ function showTasks() {
       </div>
       <SessionPlanner v-if="opened === 'Planner'" @focus="focus" />
       <ProductivityAnalytics v-else-if="opened === 'Analytics'" />
-      <SettingsPanel :theme-locked="themeLocked" v-else v-model:section="settingsSection" />
+      <SettingsPanel
+        :theme-locked="themeLocked"
+        v-else
+        v-model:section="settingsSection"
+        @preview="languagePreview = $event"
+        @motion="emit('language-motion')"
+      />
     </div>
     <button
       v-if="opened !== 'Settings'"
@@ -215,6 +223,7 @@ nav {
   animation: reveal 180ms var(--motion-ease);
 }
 .panel-content {
+  position: relative;
   height: 100%;
   overflow-y: auto;
   padding: 22px;
@@ -275,7 +284,12 @@ nav {
     background: #151216;
   }
 }
+.heading.preview-hidden {
+  visibility: hidden;
+  opacity: 0;
+}
 .heading {
+  transition: opacity 180ms ease;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -301,6 +315,11 @@ nav {
     border-color: transparent;
     background: transparent;
     color: var(--muted);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heading {
+    transition: none;
   }
 }
 @keyframes reveal {

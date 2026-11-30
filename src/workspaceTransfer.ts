@@ -53,7 +53,10 @@ export function readBackup(text: string): Record<string, string> {
     )
   )
     throw new Error('Invalid remembered tasks')
-  if ('focusflow.language' in current && !['en', 'ru'].includes(current['focusflow.language']))
+  if (
+    'focusflow.language' in current &&
+    !['en', 'ru', 'de'].includes(current['focusflow.language'])
+  )
     throw new Error('Invalid language')
   const active = getActivePinia()
   const sandbox = createPinia()

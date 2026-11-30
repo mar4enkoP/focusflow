@@ -1,8 +1,10 @@
 import { ref } from 'vue'
-export type Language = 'en' | 'ru'
+import { de } from './i18n.de'
+export type Language = 'en' | 'ru' | 'de'
 function initial(): Language {
   try {
-    return localStorage.getItem('focusflow.language') === 'ru' ? 'ru' : 'en'
+    const saved = localStorage.getItem('focusflow.language')
+    return saved === 'ru' || saved === 'de' ? saved : 'en'
   } catch {
     return 'en'
   }
@@ -10,7 +12,7 @@ function initial(): Language {
 export const language = ref<Language>(initial())
 export function setLanguage(value: Language) {
   language.value = value
-  document.documentElement.lang = value
+  document.documentElement.lang = value === 'de' ? 'de-DE' : value
   try {
     localStorage.setItem('focusflow.language', value)
   } catch {
@@ -18,6 +20,11 @@ export function setLanguage(value: Language) {
   }
 }
 const ru: Record<string, string> = {
+  'Interface language': 'Язык интерфейса',
+  Back: 'Назад',
+  'Apply language': 'Применить язык',
+  'Change language?': 'Изменить язык?',
+  Confirm: 'Подтвердить',
   'Themes locked': 'Выбор тем заблокирован',
   'Finish creating your first task to unlock themes.':
     'Завершите создание первой задачи, чтобы открыть выбор тем.',
@@ -266,6 +273,30 @@ export function t<T>(value: T): T {
     'Настройки доступны только до перезагрузки.': 'Preferences are available until reload.',
     'Тема применена, но сохранить выбор не удалось.':
       'Theme applied, but your preference could not be saved.',
+  }
+  if (language.value === 'de') {
+    const text = (legacy[value] ?? value).trim()
+    if (de[text]) return value.replace(value.trim(), de[text]!) as T
+    for (const [prefix, translated] of Object.entries({
+      'Close ': 'Schließen: ',
+      'Focus on planned ': 'Geplanter Fokus: ',
+      'Focus on ': 'Fokus: ',
+      'Complete ': 'Abschließen: ',
+      'Forget ': 'Entfernen: ',
+      'Delete ': 'Löschen: ',
+      'Edit ': 'Bearbeiten: ',
+    })) {
+      if (text.startsWith(prefix)) {
+        const name = text.slice(prefix.length)
+        return (translated + (prefix === 'Close ' ? t(name) : name)) as T
+      }
+    }
+    const reorder = text.match(/^Reorder (.+); use arrow keys$/)
+    if (reorder) return `Umsortieren: ${reorder[1]}; Pfeiltasten verwenden` as T
+    const priority = text.match(/^(.+) priority$/)
+    if (priority) return `Priorität: ${t(priority[1]!)}` as T
+    if (text.endsWith(' min')) return value.replace(/ min$/, ' Min.') as T
+    return (legacy[value] ?? value) as T
   }
   if (language.value !== 'ru') return (legacy[value] ?? value) as T
   if (value.startsWith('Read-only — ')) return ('Только чтение — ' + t(value.slice(12))) as T
