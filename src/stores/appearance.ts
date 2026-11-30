@@ -1,5 +1,6 @@
 import { onScopeDispose, ref } from 'vue'
 import { defineStore } from 'pinia'
+import { THEME_TRANSITION_MS } from '@/visuals/themeTransition'
 
 export type LightTheme = '1' | '2'
 export const APPEARANCE_KEY = 'focusflow.appearance.v1'
@@ -23,7 +24,7 @@ export const useAppearanceStore = defineStore('appearance', () => {
     if (applying.value)
       pending = setTimeout(() => {
         applying.value = false
-      }, 2400)
+      }, THEME_TRANSITION_MS)
     theme.value = value
     try {
       localStorage.setItem(APPEARANCE_KEY, value)

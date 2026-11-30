@@ -1,4 +1,7 @@
-# Release visuals
+# Historical release visuals
+
+These assets show a v1.1.0 candidate, not the current v1.2.0 interface.
+New screenshots of localization and redesigned Settings remain to be captured.
 
 Captured from the local production build on 2026-11-20 using Chromium, 1440×900,
 English, Classic lighting, and synthetic task data. Base commit c2d472b plus the
@@ -15,9 +18,7 @@ The recording is linked because GitHub README playback support varies by viewer.
 A GIF conversion was not produced because no system ffmpeg was available.
 The source recording is approximately 1.3 MB.
 
-The capture script is in `../release/capture.mjs`. Start the local production preview
-on port 4175 and run it with Node after installing Playwright Chromium. The script
-uses an isolated browser context and synthetic data.
-
-Suggested social preview is `social-preview.png`, a 1280×640 crop of the actual task
-workspace. Upload it manually through GitHub repository settings after approval.
+The historical docs/release/capture.mjs script is absent from this checkout and
+current public master. Earlier instructions to run it are not actionable.
+The previously proposed social-preview.png is also absent; no upload or new
+asset decision is implied by this documentation update.

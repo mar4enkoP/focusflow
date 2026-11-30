@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
+import { themeMotionStyle } from '@/visuals/themeTransition'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useTimerPulse } from './composables/useTimerPulse'
 import DeletionToast from './components/DeletionToast.vue'
@@ -231,6 +232,7 @@ function save(input: TaskInput) {
   <div
     ref="appShell"
     class="app-shell"
+    :style="themeMotionStyle"
     :class="{
       'list-arrival': listArrival,
       'ember-arrival': listArrival && appearance.theme === '1',
@@ -545,19 +547,19 @@ function save(input: TaskInput) {
   }
 }
 :deep(.focus-backdrop) {
-  transition: opacity 250ms ease 950ms;
+  transition: opacity var(--theme-reveal) ease var(--theme-fade-out);
 }
 :deep(.light-emission) {
   transform: scale(1, 1);
-  transition: transform 1450ms cubic-bezier(0.22, 1, 0.36, 1) 950ms;
+  transition: transform var(--theme-reveal) var(--motion-ease) var(--theme-fade-out);
 }
 :deep(.light-concealed .light-emission) {
   transform: scale(0.04, 0.015);
-  transition: transform 950ms cubic-bezier(0.45, 0, 0.55, 1);
+  transition: transform var(--theme-fade-out) ease-in;
 }
 :deep(.light-concealed) {
   opacity: 0;
-  transition: opacity 150ms ease 800ms;
+  transition: opacity var(--theme-fade-out) ease-in;
 }
 :deep(.radiant-emission),
 :deep(.light-concealed .radiant-emission) {
@@ -567,25 +569,23 @@ function save(input: TaskInput) {
   opacity: 1;
   transform: scaleY(1);
   transition:
-    transform 1450ms cubic-bezier(0.22, 1, 0.36, 1) 950ms,
-    opacity 1200ms ease 950ms;
+    transform var(--theme-reveal) var(--motion-ease) var(--theme-fade-out),
+    opacity var(--theme-reveal) ease var(--theme-fade-out);
 }
 :deep(.light-concealed .radiant-atmosphere) {
   opacity: 0;
   transform: scaleY(0.08);
-  // Keep the volume aligned with its curved rim while it is visible. Prepare
-  // the compressed ignition pose only after the outgoing glow has gone dark.
   transition:
-    transform 0s linear 850ms,
-    opacity 750ms ease-in;
+    transform 0s linear var(--theme-fade-out),
+    opacity var(--theme-fade-out) ease-in;
 }
 :deep(.radiant-core) {
   opacity: 1;
-  transition: opacity 450ms ease 950ms;
+  transition: opacity var(--theme-reveal) ease var(--theme-fade-out);
 }
 :deep(.light-concealed .radiant-core) {
   opacity: 0;
-  transition: opacity 350ms ease 600ms;
+  transition: opacity var(--theme-fade-out) ease-in;
 }
 @media (prefers-reduced-motion: reduce) {
   :deep(.radiant-atmosphere),

@@ -11,7 +11,7 @@ glass surfaces and animated lighting that follows your workflow.
 
 [![CI](https://github.com/mar4enkoP/focusflow/actions/workflows/ci.yml/badge.svg)](https://github.com/mar4enkoP/focusflow/actions/workflows/ci.yml)
 
-![FocusFlow task workspace with Classic lighting](docs/media/tasks.png)
+![Historical v1.1.0 task workspace with Classic lighting](docs/media/tasks.png)
 
 ## From a thought to focused work
 
@@ -19,12 +19,12 @@ Start with a task title. Add an estimate, category, and priority, then open the
 focus timer when you are ready. Your workspace stays in your browser, with no
 account or backend required.
 
-| Focus on one thing                   | Make the space yours                       |
-| ------------------------------------ | ------------------------------------------ |
-| ![Focus timer](docs/media/focus.png) | ![Theme settings](docs/media/settings.png) |
+| Focus on one thing                              | Make the space yours                                  |
+| ----------------------------------------------- | ----------------------------------------------------- |
+| ![Historical focus timer](docs/media/focus.png) | ![Historical theme settings](docs/media/settings.png) |
 
 Screenshots and the [short onboarding recording](docs/media/onboarding.webm) show
-the local v1.1.0 candidate with sample data. The hosted demo may follow a different
+a historical v1.1.0 candidate with sample data, not the current v1.2.0 interface. The hosted demo may follow a different
 commit. [Capture details](docs/media/README.md).
 
 ## What you can do
@@ -39,13 +39,15 @@ commit. [Capture details](docs/media/README.md).
   accept it, and recalculate the remaining schedule.
 - **Review your activity** — recorded focus time, daily activity, categories,
   completions, and planned-versus-actual accuracy.
-- **Personalize your space** — Classic and Ember lighting, English and Russian.
+- **Personalize your space** — Classic and Horizon lighting; English, German (de-DE), and Russian.
+  Settings opens on Language; a Settings-local confirmation preview applies the
+  language without reloading tasks or timers.
   Theme selection unlocks after the first task is created.
 - **Manage local data** — export recovery JSON, validate and import a backup, or
   reset the workspace with confirmation. Imported running timers resume paused.
 
 Music and notifications currently have **In development** panels. Background
-music, notification sounds, and German localization are upcoming work.
+music and notification sounds are not implemented.
 
 ## Built with
 
@@ -121,8 +123,9 @@ accessibility audit. [Reliability details](RELIABILITY.md).
   broader visual reviews remain release work.
 - Close or reload older tabs when upgrading so every tab uses the ownership protocol.
 
-Next priorities include background music, notification sounds, German localization,
-and broader browser/accessibility testing. [Development roadmap](ROADMAP.md).
+The local v1.2.0 scope is Localization & Settings. Planned releases are
+v1.3.0 — Notification Sounds and v1.4.0 — Music & Atmosphere.
+Broader browser/accessibility testing remains outstanding. [Development roadmap](ROADMAP.md).
 
 ## License and reuse
 

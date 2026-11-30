@@ -20,6 +20,12 @@ export function setLanguage(value: Language) {
   }
 }
 const ru: Record<string, string> = {
+  Applied: 'Применено',
+  Horizon: 'Горизонт',
+  'Soft warm light': 'Мягкий тёплый свет',
+  'A red horizon': 'Красная линия света',
+  Select: 'Выбрать',
+  Selected: 'Выбрано',
   'Interface language': 'Язык интерфейса',
   Back: 'Назад',
   'Apply language': 'Применить язык',

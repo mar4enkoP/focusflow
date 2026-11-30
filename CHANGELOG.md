@@ -1,9 +1,25 @@
 # Changelog
 
-## v1.1.0 — unreleased
+## v1.2.0 — Localization & Settings (unreleased)
 
-This entry covers changes after the v1.0.0 baseline and the current working-tree
-candidate. Package and lockfile versions are 1.1.0. Publication follows merge and release approval.
+Implemented locally; publication and fresh release verification are not claimed.
+Package metadata still reads 1.1.0.
+
+- German localization, persisted language preference, document language and backup support.
+- Settings-local language confirmation with cancellation, Escape, focus restoration
+  and reduced-motion handling; no application reload.
+- Language-first Settings, ordered English, Deutsch, Русский.
+- Redesigned Classic/Horizon previews, whole-card selection, applying/applied
+  status and coordinated scene/card light transitions.
+- Compact glass language and data-recovery controls and readable sidebar wrapping.
+- Localization, confirmation and theme-state regression tests.
+
+Notification sounds and music are not included: planned for v1.3.0 and v1.4.0.
+
+## v1.1.0 — published
+
+Officially published. The historical inventory below is retained; candidate and
+preparation references describe work leading to that release.
 
 ### Added
 
@@ -25,7 +41,7 @@ candidate. Package and lockfile versions are 1.1.0. Publication follows merge an
 - Chromium regression coverage for the progressive task workflow, settings,
   localization, recovery, and multi-tab behavior.
 
-### Included in the working-tree candidate
+### Included in the release candidate
 
 - A first-task hint leading to Start Focus, styled consistently with onboarding.
 - Saved empty workspaces return to the task list after reload.
@@ -49,10 +65,10 @@ candidate. Package and lockfile versions are 1.1.0. Publication follows merge an
   and Chromium-only E2E coverage remain limitations.
 - See the release readiness report for dependency warnings and publication blockers.
 
-## v1.0.0
+## v1.0.0 — published
 
-Initial versioned release preparation for FocusFlow. This entry describes the
-implemented application; it does not indicate that a GitHub release has been published.
+Officially published initial release. The inventory and limitations below describe
+v1.0.0, not the current application.
 
 ### Application
 
