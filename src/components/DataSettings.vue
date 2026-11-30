@@ -46,16 +46,16 @@ function confirm() {
   <div class="data-actions">
     <button type="button" :aria-label="t('Export recovery JSON')" @click="download">
       <AppIcon name="down" /><span>{{ t('Export JSON') }}</span
-      ><AppIcon name="arrow" />
+      ><AppIcon name="arrow" class="action-arrow" />
     </button>
     <button type="button" :disabled="!access.canEdit" @click="file?.click()">
       <AppIcon name="up" /><span>{{ t('Import JSON') }}</span
-      ><AppIcon name="arrow" />
+      ><AppIcon name="arrow" class="action-arrow" />
     </button>
     <input ref="file" type="file" accept=".json,application/json" hidden @change="choose" />
     <button type="button" :disabled="!access.canEdit" @click="pending = 'reset'">
       <AppIcon name="reset" /><span>{{ t('Reset workspace') }}</span
-      ><AppIcon name="arrow" />
+      ><AppIcon name="arrow" class="action-arrow" />
     </button>
   </div>
   <div
@@ -93,21 +93,74 @@ function confirm() {
 .data-actions {
   display: grid;
   gap: 8px;
-  margin-top: 24px;
+  margin-top: 20px;
 }
 .data-actions button {
-  justify-content: flex-start;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 22px;
+  align-items: center;
   gap: 12px;
-  padding: 14px 10px;
-  background: var(--glass-fill);
-  border-color: var(--glass-edge);
-  font-size: 12px;
+  width: 100%;
+  height: auto;
+  min-height: 54px;
+  padding: 10px 14px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 10px;
+  background: linear-gradient(120deg, #ffffff04, #ffffff01);
+  box-shadow: var(--glass-highlight), 0 4px 12px #00000008;
   color: var(--muted);
-  span {
-    flex: 1;
-    text-align: left;
-    color: var(--text);
+  font-size: 14px;
+  line-height: 1.3;
+  letter-spacing: -.15px;
+  text-align: left;
+  transition: color 200ms ease, border-color 240ms ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background:
+      radial-gradient(ellipse at 0 50%, rgb(var(--ambient-warm) / 7%), transparent 75%),
+      linear-gradient(110deg, #ffffff07, #ffffff02);
+    opacity: 0;
+    transition: opacity 260ms ease;
   }
+  &:hover:not(:disabled),
+  &:focus-visible {
+    color: var(--text);
+    background: linear-gradient(120deg, #ffffff04, #ffffff01);
+    border-color: var(--form-glass-edge);
+    &::before { opacity: .65; }
+    .action-arrow { opacity: 1; transform: translateX(2px); }
+  }
+  &:focus-visible { outline-offset: -3px; }
+  span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  svg {
+    justify-self: center;
+    width: 16px;
+    height: 16px;
+  }
+  .action-arrow {
+    width: 13px;
+    height: 13px;
+    opacity: .45;
+    transition: opacity 200ms ease, transform 240ms var(--motion-ease);
+  }
+}
+@media (max-width: 560px) {
+  .data-actions button { min-height: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .data-actions button,
+  .data-actions button::before,
+  .data-actions button .action-arrow { transition: none; }
 }
 .confirmation {
   margin-top: 20px;

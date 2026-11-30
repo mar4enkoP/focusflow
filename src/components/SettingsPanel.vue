@@ -85,6 +85,7 @@ const section = defineModel<'Appearance' | 'Data' | 'Language' | 'Music' | 'Noti
           @click="section = item"
         >
           <AppIcon
+            class="section-icon"
             :name="
               {
                 Appearance: 'layers',
@@ -95,7 +96,7 @@ const section = defineModel<'Appearance' | 'Data' | 'Language' | 'Music' | 'Noti
               }[item]
             "
           />
-          {{ t(item === 'Data' ? 'Data & recovery' : item) }}
+          <span class="section-label">{{ t(item === 'Data' ? 'Data & recovery' : item) }}</span>
           <AppIcon v-if="item === 'Appearance' && themeLocked" name="lock" class="section-lock" />
         </button>
       </aside>
@@ -120,12 +121,13 @@ const section = defineModel<'Appearance' | 'Data' | 'Language' | 'Music' | 'Noti
           <DataSettings v-else-if="section === 'Data'" />
           <div v-else-if="section === 'Language'" class="language-options">
             <button
-              v-for="locale in ['en', 'ru', 'de'] as const"
+              v-for="locale in ['en', 'de', 'ru'] as const"
               :key="locale"
               type="button"
               :aria-pressed="language === locale"
               @click="requestLanguage(locale, $event)"
             >
+              <span class="language-option-code" aria-hidden="true">{{ locale.toUpperCase() }}</span>
               <span class="language-option-name" :lang="locale">{{ languageNames[locale] }}</span>
               <span class="language-option-mark" aria-hidden="true">
                 <AppIcon :name="language === locale ? 'check' : 'arrow'" />
@@ -333,50 +335,104 @@ button.preview-apply {
 }
 .language-options {
   display: grid;
+  margin-top: 20px;
   gap: 8px;
-  margin-top: 24px;
+
   button {
-    height: auto;
-    min-height: 48px;
-    justify-content: space-between;
-    padding: 12px 16px;
-    border-radius: var(--control-radius);
-    background: var(--glass-fill);
-    border-color: var(--glass-edge);
-    box-shadow: var(--glass-highlight);
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) 22px;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 54px;
+    padding: 0 14px;
+    border: 1px solid var(--glass-edge);
+    border-radius: 10px;
+    background: linear-gradient(120deg, #ffffff04, #ffffff01);
+    box-shadow: var(--glass-highlight), 0 4px 12px #00000008;
     color: var(--muted);
-    font-size: 13px;
     text-align: left;
-    &:hover {
-      background: var(--glass-hover);
-      border-color: var(--form-glass-edge);
-      color: var(--text);
+    transition: color 200ms ease, border-color 240ms ease;
+
+    // The highlight belongs to the row; typography and layout stay still.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background:
+        radial-gradient(ellipse at 0 50%, rgb(var(--ambient-warm) / 7%), transparent 75%),
+        linear-gradient(110deg, #ffffff07, #ffffff02);
+      opacity: 0;
+      transition: opacity 260ms ease;
     }
-    &[aria-pressed='true'] {
-      background: var(--form-glass-fill);
-      border-color: var(--form-glass-edge);
+    &:hover,
+    &:focus-visible {
       color: var(--text);
+      background: linear-gradient(120deg, #ffffff04, #ffffff01);
+      border-color: var(--form-glass-edge);
+      &::before { opacity: .65; }
+      .language-option-mark { opacity: 1; transform: translateX(2px); }
+    }
+    &:focus-visible { outline-offset: -3px; }
+    &[aria-pressed='true'] {
+      color: var(--text);
+      border-color: #ffffff0c;
+      &::before { opacity: 1; }
+      .language-option-code { color: #ded7ce; }
+      .language-option-mark {
+        opacity: 1;
+        transform: none;
+        background: #ffffff09;
+        border-color: #ffffff16;
+        color: var(--text);
+      }
     }
   }
+}
+.language-option-code {
+  color: #8f8b94;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  font-variant-numeric: tabular-nums;
+  transition: color 200ms ease;
 }
 .language-option-name {
   min-width: 0;
   overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -.15px;
 }
 .language-option-mark {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border: 1px solid transparent;
+  border-radius: 50%;
   color: var(--muted);
-  svg {
-    width: 14px;
-    height: 14px;
+  opacity: .45;
+  transition: opacity 200ms ease, transform 240ms var(--motion-ease), background 200ms ease;
+  svg { width: 13px; height: 13px; }
+}
+@media (max-width: 560px) {
+  .language-options button {
+    height: 52px;
+    padding-inline: 14px;
+    gap: 12px;
   }
 }
-.language-options button[aria-pressed='true'] .language-option-mark {
-  color: var(--text);
+@media (prefers-reduced-motion: reduce) {
+  .language-options button,
+  .language-options button::before,
+  .language-option-code,
+  .language-option-mark { transition: none; }
 }
 
 .coming-soon {
@@ -401,26 +457,56 @@ button.preview-apply {
 aside {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
+
   button {
+    height: auto;
+    min-height: 42px;
+    min-width: 0;
+    max-width: 100%;
     justify-content: flex-start;
-    gap: 9px;
-    padding: 12px 10px;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 10px;
+    border-radius: 10px;
     font-size: 12px;
+    line-height: 18px;
     text-align: left;
     background: transparent;
     border-color: transparent;
     color: var(--muted);
+    transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+
+    &:hover {
+      color: var(--text);
+      background: var(--glass-fill);
+      border-color: var(--glass-edge);
+    }
     &[aria-pressed='true'] {
       color: var(--text);
       background: var(--glass-hover);
       border-color: var(--glass-edge);
-    }
-    svg {
-      flex-shrink: 0;
+      box-shadow: var(--glass-highlight);
     }
   }
 }
+.section-icon {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+}
+.section-label {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.section-lock {
+  flex-shrink: 0;
+  align-self: center;
+}
+
 section {
   align-self: start;
   display: block;

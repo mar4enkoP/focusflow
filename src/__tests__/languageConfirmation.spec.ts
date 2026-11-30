@@ -20,7 +20,8 @@ describe('language confirmation', () => {
     const wrapper = settings()
     try {
       const originalSettings = wrapper.get('.settings-layout').element
-      await wrapper.get('.language-options button:last-child').trigger('click')
+      expect(wrapper.findAll('.language-option-name').map((name) => name.text())).toEqual(['English', 'Deutsch', 'Русский'])
+      await wrapper.get('.language-options button:nth-child(2)').trigger('click')
       expect(wrapper.get('.settings-layout').classes()).toContain('preview-hidden')
       expect(wrapper.emitted('preview')?.[0]).toEqual([true])
       expect(wrapper.emitted('motion')).toHaveLength(1)
@@ -48,7 +49,7 @@ describe('language confirmation', () => {
       setLanguage('ru')
       const wrapper = settings()
       try {
-        await wrapper.get('.language-options button:last-child').trigger('click')
+        await wrapper.get('.language-options button:nth-child(2)').trigger('click')
         if (action === 'cancel') {
           await wrapper.get('.confirmation-actions button:first-child').trigger('click')
         } else {
