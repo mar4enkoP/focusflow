@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { nextTick } from 'vue'
+import { nextTick, reactive } from 'vue'
 import { useMusicStore, MUSIC_KEY } from '@/stores/music'
 import { useWorkspaceAccessStore } from '@/stores/workspaceAccess'
 const mocks = vi.hoisted(() => ({
   play: vi.fn<(...args: unknown[]) => Promise<boolean>>().mockResolvedValue(true),
   stop: vi.fn<() => void>(),
-  timer: { state: 'running', task: { id: 'one', completed: false } },
+  timer: { isFocusing: true, state: 'running', task: { id: 'one', completed: false } },
 }))
 vi.mock('@/audio/musicAudio', () => ({
   musicPresets: ['Stillwater', 'Soft Orbit', 'Rainfall'],
@@ -30,6 +30,7 @@ beforeEach(() => {
   localStorage.clear()
   vi.clearAllMocks()
   mocks.timer.state = 'running'
+  mocks.timer.isFocusing = true
 })
 async function setup() {
   const access = useWorkspaceAccessStore()
@@ -85,4 +86,59 @@ describe('background music isolation and lifecycle', () => {
     music.setVolume(5)
     expect(music.volume).toBe(1)
   })
+})
+
+it('stops on pause and preserves music during active overtime', async () => {
+  const { music } = await setup()
+  const timer = reactive(mocks.timer)
+  music.focused = true
+  music.setEnabled(true)
+  await nextTick()
+  expect(music.playing).toBe(true)
+  timer.state = 'paused'
+  timer.isFocusing = false
+  expect(music.playing).toBe(false)
+  timer.state = 'running'
+  timer.isFocusing = true
+  await nextTick()
+  expect(music.playing).toBe(true)
+  timer.state = 'expired'
+  expect(music.playing).toBe(true)
+  timer.isFocusing = false
+  expect(music.playing).toBe(false)
+})
+it('cancels a pending preview when its settings panel closes', async () => {
+  const { music } = await setup()
+  let finish!: (value: boolean) => void
+  mocks.play.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve
+    }),
+  )
+  music.preview('Rainfall')
+  music.endPreview()
+  finish(true)
+  await nextTick()
+  expect(music.playing).toBe(false)
+  expect(music.previewing).toBe('')
+})
+it('bounds previews and allows retry after autoplay rejection', async () => {
+  vi.useFakeTimers()
+  try {
+    const { music } = await setup()
+    music.preview('Rainfall')
+    await nextTick()
+    expect(music.previewing).toBe('Rainfall')
+    await vi.advanceTimersByTimeAsync(15000)
+    expect(music.playing).toBe(false)
+    music.focused = true
+    mocks.play.mockRejectedValueOnce(new Error('autoplay'))
+    music.setEnabled(true)
+    await nextTick()
+    music.toggle()
+    await nextTick()
+    expect(music.playing).toBe(true)
+  } finally {
+    vi.useRealTimers()
+  }
 })

@@ -26,14 +26,15 @@ export const useMusicStore = defineStore('music', () => {
   )
   const active = computed(
     () =>
-      access.canEdit &&
-      focused.value &&
-      !!timer.task &&
-      !timer.task.completed &&
-      timer.state === 'running',
+      access.canEdit && focused.value && !!timer.task && !timer.task.completed && timer.isFocusing,
   )
-  const audio = createMusicAudio()
+  const audio = createMusicAudio(() => {
+    stop()
+    notice.value = 'Music could not play. Try Play again.'
+  })
   let epoch = 0
+  let libraryEpoch = 0
+  let closed = false
   let previewTimer: ReturnType<typeof setTimeout> | undefined
   function stop(reset = false) {
     epoch++
@@ -45,6 +46,7 @@ export const useMusicStore = defineStore('music', () => {
   async function play(id: string, preview = false) {
     stop(preview || id !== selected.value)
     const ticket = epoch
+    previewing.value = preview ? id : ''
     try {
       const file = files.value.find((item) => item.id === id)
       if (!musicPresets.some((preset) => preset === id) && !file) throw new Error('Missing audio')
@@ -114,7 +116,7 @@ export const useMusicStore = defineStore('music', () => {
     if (!access.canEdit) return
     if (!enabled.value) setEnabled(true)
     else {
-      paused.value = !paused.value
+      paused.value = playing.value
       reconcile()
     }
   }
@@ -133,7 +135,7 @@ export const useMusicStore = defineStore('music', () => {
   }
   async function hydrate() {
     stop(true)
-    const ticket = epoch
+    const ticket = ++libraryEpoch
     enabled.value = false
     selected.value = musicPresets[0]
     volume.value = 0.35
@@ -153,14 +155,14 @@ export const useMusicStore = defineStore('music', () => {
         volume.value = value.volume
       }
       const loaded = await musicFiles('list')
-      if (ticket !== epoch || !access.canEdit) return
+      if (ticket !== libraryEpoch || !access.canEdit) return
       files.value = loaded
       if (!tracks.value.some((track) => track.id === selected.value))
         selected.value = musicPresets[0]
     } catch {
-      if (ticket === epoch) notice.value = 'Music library is unavailable.'
+      if (ticket === libraryEpoch) notice.value = 'Music library is unavailable.'
     }
-    if (ticket === epoch) reconcile()
+    if (ticket === libraryEpoch) reconcile()
   }
   async function importFile(file: File) {
     if (!access.canEdit || busy.value) return
@@ -170,7 +172,7 @@ export const useMusicStore = defineStore('music', () => {
     }
     busy.value = true
     const generation = access.generation
-    const allowed = () => access.canEdit && access.generation === generation
+    const allowed = () => !closed && access.canEdit && access.generation === generation
     try {
       const buffer = await decodeSource(file)
       if (!allowed()) return
@@ -195,7 +197,7 @@ export const useMusicStore = defineStore('music', () => {
     if (!access.canEdit || busy.value) return
     busy.value = true
     const generation = access.generation
-    const allowed = () => access.canEdit && access.generation === generation
+    const allowed = () => !closed && access.canEdit && access.generation === generation
     if (selected.value === id) select(musicPresets[0])
     if (previewing.value === id) stop(true)
     try {
@@ -211,7 +213,10 @@ export const useMusicStore = defineStore('music', () => {
     () => access.canEdit,
     (writable) => {
       if (writable) void hydrate()
-      else stop(true)
+      else {
+        libraryEpoch++
+        stop(true)
+      }
     },
     { immediate: true, flush: 'sync' },
   )
@@ -229,6 +234,8 @@ export const useMusicStore = defineStore('music', () => {
   }
   document.addEventListener('visibilitychange', visibility)
   onScopeDispose(() => {
+    closed = true
+    libraryEpoch++
     stop(true)
     audio.dispose()
     document.removeEventListener('visibilitychange', visibility)

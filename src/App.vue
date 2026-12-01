@@ -8,7 +8,8 @@ import { useTasksStore, type Task, type TaskInput } from '@/stores/tasks'
 import AppIcon from '@/components/AppIcon.vue'
 import TaskForm from '@/components/TaskForm.vue'
 import TaskList from '@/components/TaskList.vue'
-import NotificationPlayback from '@/components/NotificationPlayback.vue'
+import FocusControlBar from '@/components/FocusControlBar.vue'
+import { useMusicStore } from '@/stores/music'
 import FocusTimer from '@/components/FocusTimer.vue'
 import LegacyFocusBackdrop from '@/components/LegacyFocusBackdrop.vue'
 import { useAppearanceStore } from '@/stores/appearance'
@@ -119,6 +120,17 @@ function needsWelcome() {
 const welcome = ref(needsWelcome())
 const showFocusHint = ref(false)
 const view = ref<'list' | 'form' | 'focus'>(welcome.value ? 'form' : 'list')
+const music = useMusicStore()
+watch(
+  view,
+  (value) => {
+    music.focused = value === 'focus'
+  },
+  { immediate: true, flush: 'sync' },
+)
+onUnmounted(() => {
+  music.focused = false
+})
 function startFocus() {
   const task = timer.task ?? store.tasks.find((task) => !task.completed)
   if (task) focus(task.id)
@@ -375,7 +387,7 @@ function save(input: TaskInput) {
       :inert="workspaceOpen ? true : undefined"
       :aria-hidden="workspaceOpen || undefined"
     >
-      <div v-if="view === 'focus' && timer.task" class="focus-dock-group">
+      <FocusControlBar v-if="view === 'focus' && timer.task" class="focus-dock-group">
         <button
           class="task-dock focus-dock"
           :aria-label="t('Open task panel')"
@@ -394,8 +406,7 @@ function save(input: TaskInput) {
             <progress :value="timer.progress" max="100" :aria-label="t('Session progress')" />
           </span>
         </button>
-        <NotificationPlayback />
-      </div>
+      </FocusControlBar>
       <button
         v-else-if="view !== 'list' && (view === 'focus' || store.tasks.length)"
         class="task-dock"
@@ -804,9 +815,6 @@ footer.workspace-hidden {
   opacity: 0;
 }
 .focus-dock-group {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   width: min(492px, calc(100vw - 32px));
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -827,20 +835,12 @@ footer.workspace-hidden {
 .focus-dock-group .focus-dock {
   flex: 1;
   min-width: 0;
-}
-.focus-dock {
-  width: 380px;
   height: 56px;
   padding: 0 18px;
-  gap: 16px;
-  border-radius: 999px;
-  border-color: #ffffff14;
-  background: linear-gradient(115deg, #28202070, #181316a3);
-  backdrop-filter: blur(18px);
-  box-shadow:
-    inset 0 1px 0 #ffffff05,
-    0 8px 24px #00000018;
-
+  gap: 12px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
   > svg {
     flex-shrink: 0;
     width: 20px;

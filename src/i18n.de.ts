@@ -1,4 +1,33 @@
 export const de: Record<string, string> = {
+  Stillwater: 'Stilles Wasser',
+  'Soft Orbit': 'Sanfte Umlaufbahn',
+  Rainfall: 'Regen',
+  'Previous track': 'Vorheriger Titel',
+  'Next track': 'Nächster Titel',
+  'Pause music': 'Musik pausieren',
+  'Play music': 'Musik abspielen',
+  'Disable music': 'Musik ausschalten',
+  'Enable music': 'Musik einschalten',
+  'Music library': 'Musikbibliothek',
+  'Preview music': 'Musik vorhören',
+  'Stop preview': 'Vorschau stoppen',
+  'Delete track': 'Titel löschen',
+  'Import music': 'Musik importieren',
+  'Importing music…': 'Musik wird importiert…',
+  'Music player': 'Musikplayer',
+  'Close music player': 'Player einklappen',
+  'Music follows your running focus timer. Previews last 15 seconds.':
+    'Musik begleitet den laufenden Fokus-Timer. Hörproben dauern 15 Sekunden.',
+  'Browser-supported audio · up to 30 MB · 20 tracks':
+    'Browserunterstütztes Audio · bis 30 MB · 20 Titel',
+  'Music could not play. Try Play again.':
+    'Musik konnte nicht abgespielt werden. Bitte erneut starten.',
+  'Music preferences could not be saved.': 'Musikeinstellungen konnten nicht gespeichert werden.',
+  'Music library is unavailable.': 'Musikbibliothek ist nicht verfügbar.',
+  'Choose playable audio up to 30 MB. Maximum 20 tracks.':
+    'Wähle abspielbares Audio bis 30 MB. Maximal 20 Titel.',
+  'Could not import music. Check the format, size and local storage.':
+    'Musikimport fehlgeschlagen. Prüfe Format, Größe und lokalen Speicher.',
   Harbor: 'Hafen',
   'Choose an audio file up to 10 MB.': 'Wähle eine Audiodatei bis 10 MB.',
   'Could not import audio. This browser could not decode the file.':

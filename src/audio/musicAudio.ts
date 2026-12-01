@@ -27,7 +27,7 @@ export function musicBuffer(context: AudioContext, name: string) {
   return buffer
 }
 
-export function createMusicAudio() {
+export function createMusicAudio(onSuspended: () => void = () => {}) {
   let context: AudioContext | undefined
   let gain: GainNode | undefined
   let source: AudioBufferSourceNode | undefined
@@ -51,6 +51,12 @@ export function createMusicAudio() {
     stop()
     const ticket = generation
     context ??= new AudioContext()
+    context.onstatechange = () => {
+      if (context && context.state !== 'running' && source) {
+        stop()
+        onSuspended()
+      }
+    }
     gain ??= context.createGain()
     gain.disconnect()
     gain.connect(context.destination)

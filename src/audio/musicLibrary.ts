@@ -22,11 +22,17 @@ export function musicFiles(
   value: string,
   allowed: () => boolean,
 ): Promise<MusicFile[]>
-export function musicFiles(
+export async function musicFiles(
   action: 'list' | 'put' | 'delete',
   value?: MusicFile | string,
   allowed = () => true,
 ): Promise<MusicFile[]> {
+  // Store bytes rather than file-backed Blob handles: WebKit can reject those
+  // during IndexedDB serialization after the file picker has been cleared.
+  const stored =
+    action === 'put' && typeof value === 'object'
+      ? { ...value, blob: await value.blob.arrayBuffer() }
+      : value
   return new Promise((resolve, reject) => {
     const request = indexedDB.open('focusflow-music', 1)
     request.onupgradeneeded = () => request.result.createObjectStore('tracks', { keyPath: 'id' })
@@ -51,7 +57,13 @@ export function musicFiles(
           const all = store.getAll()
           all.onsuccess = () => {
             if (!allowed()) tx.abort()
-            else result = all.result as MusicFile[]
+            else
+              result = (
+                all.result as (Omit<MusicFile, 'blob'> & { blob: Blob | ArrayBuffer })[]
+              ).map((item) => ({
+                ...item,
+                blob: item.blob instanceof Blob ? item.blob : new Blob([item.blob]),
+              }))
           }
         }
         if (action === 'put') {
@@ -61,7 +73,7 @@ export function musicFiles(
               tx.abort()
               return
             }
-            store.put(value)
+            store.put(stored)
             readAll()
           }
         } else {

@@ -20,6 +20,35 @@ export function setLanguage(value: Language) {
   }
 }
 const ru: Record<string, string> = {
+  Stillwater: 'Тихая вода',
+  'Soft Orbit': 'Мягкая орбита',
+  Rainfall: 'Дождь',
+  'Previous track': 'Предыдущая композиция',
+  'Next track': 'Следующая композиция',
+  'Pause music': 'Приостановить музыку',
+  'Play music': 'Воспроизвести музыку',
+  'Disable music': 'Выключить музыку',
+  'Enable music': 'Включить музыку',
+  'Music library': 'Музыкальная библиотека',
+  'Preview music': 'Прослушать музыку',
+  'Stop preview': 'Остановить прослушивание',
+  'Delete track': 'Удалить композицию',
+  'Import music': 'Импорт музыки',
+  'Importing music…': 'Импорт музыки…',
+  'Music player': 'Музыкальный плеер',
+  'Close music player': 'Свернуть плеер',
+  'Music follows your running focus timer. Previews last 15 seconds.':
+    'Музыка звучит во время работы таймера в фокус-режиме. Прослушивание — 15 секунд.',
+  'Browser-supported audio · up to 30 MB · 20 tracks':
+    'Аудиоформаты браузера · до 30 МБ · 20 композиций',
+  'Music could not play. Try Play again.':
+    'Не удалось воспроизвести музыку. Нажмите воспроизведение ещё раз.',
+  'Music preferences could not be saved.': 'Не удалось сохранить настройки музыки.',
+  'Music library is unavailable.': 'Музыкальная библиотека недоступна.',
+  'Choose playable audio up to 30 MB. Maximum 20 tracks.':
+    'Выберите поддерживаемое аудио до 30 МБ. Максимум 20 композиций.',
+  'Could not import music. Check the format, size and local storage.':
+    'Не удалось импортировать музыку. Проверьте формат, размер и локальное хранилище.',
   Harbor: 'Гавань',
   'Choose an audio file up to 10 MB.': 'Выберите аудиофайл размером до 10 МБ.',
   'Could not import audio. This browser could not decode the file.':
