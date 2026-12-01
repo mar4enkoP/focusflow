@@ -133,7 +133,7 @@ guard also bounds stale playback after a wake-up. Delayed stop callbacks are sco
 to their playback generation, so an old sound cannot stop a later one. Stop sound is available beside the progress bar in Focus, without changing
 timer, task or analytics data. There is no floating playback banner. Settings uses
 per-row play/pause controls for preview only; pause ends that preview. The shared
-mute bell persists Silent mode and restores the last audible mode when unmuted. Background music remains unimplemented.
+mute bell persists Silent mode and restores the last audible mode when unmuted. Background music uses a separate player; see the v1.4.0 section below.
 
 ## Historical verification — 2026-11-13
 
@@ -221,3 +221,45 @@ run during this release-preparation edit; the user will perform final verificati
 The WebKit fixes address remembered-menu focus loss and test instrumentation of the
 Web Locks API prototype. Production ownership guards and hydration requirements are
 unchanged. Automated WebKit results do not guarantee Safari background playback.
+
+## Music & Atmosphere — v1.4.0 implementation
+
+`stores/music.ts` gates playback on a hydrated Web Lock owner, the Focus view and
+`timer.isFocusing`. This includes active overtime. Pausing/completing a session,
+changing tasks, leaving Focus or losing ownership stops the current source; a new
+active session can start the selected track. Manual music pause is independent of
+the timer. Collapsing the player does not change playback. Notification alerts use
+their existing independent player and scheduler, without ducking or muting music.
+
+Two original 16-second synthesized musical loops and a synthesized rain texture
+require no licensed recordings or network access. Imported tracks loop in full;
+there is no shuffle or streaming integration. Music Settings previews last at most
+15 seconds and stop on dismissal or document hiding. Tokens invalidate pending
+resume/decode work, preventing dismissed previews or old owners from starting sound.
+Audio resumes on user interaction, with a bounded 1.5-second attempt; failures and
+context suspension show a localized retry message without modifying timer state.
+No silent keep-alives or autoplay-policy bypasses are used.
+
+`focusflow.music.v1` persists enabled state, selection and volume. The separate
+`focusflow-music` IndexedDB database stores up to 20 tracks, at most 30 MB each, as
+bytes rather than file-backed Blob handles (which WebKit can reject during storage).
+Browser decoding determines format support. Full-source decoding uses the existing
+128 MiB post-decode guard; it cannot prevent transient allocations before validation.
+Only the current track's decoded buffer is retained by the music engine. Pausing
+music retains its offset; task/view lifecycle changes restart the selected track.
+
+Music preferences and imports are not part of workspace recovery JSON or reset.
+Delete imports in Music or clear site data. Storage denial, eviction and private
+browsing can prevent persistence. Missing selected files fall back to Stillwater.
+Preferences default to disabled, and ownership acquisition reloads stored settings.
+The CSP and production dependencies are unchanged. Real Safari/macOS sleep behavior
+and subjective listening quality still require manual verification; browser tests
+exercise playback state, decoding, storage and controls, not audible output quality.
+
+Implementation verification on 2026-12-02: 286/286 unit/integration tests,
+54/54 production E2E tests (27 Chromium and 27 WebKit), production build with
+TypeScript, ESLint/Oxlint on changed source/test files, and Prettier checks on
+changed source/test files passed. The two new browser scenarios include a real
+PCM audio import/preview, reload persistence, deletion, focus player controls and
+390 px layout. Mobile screenshots were inspected. These are automated playback
+and UI checks, not a claim of manual listening or real Safari background testing.

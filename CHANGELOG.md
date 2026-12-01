@@ -1,5 +1,27 @@
 # Changelog
 
+## v1.4.0 — Music & Atmosphere (local implementation)
+
+- Independent background music player with original synthesized Stillwater and
+  Soft Orbit loops and Rainfall ambience. No third-party recordings or services.
+- Music Settings with track selection, bounded previews, volume, enable/disable,
+  and local import/removal of browser-decodable tracks (30 MB each, up to 20).
+- Persisted music preferences and a separate IndexedDB library; byte-based storage
+  avoids WebKit file-backed Blob serialization failures.
+- Unified glass focus bar with notification and music controls; expandable inline
+  player with previous/next, play/pause, volume and disable controls. Collapsing the
+  player does not stop music; reduced-motion and narrow-screen layouts are supported.
+- Owner-only playback follows active focus sessions, including overtime. Pause,
+  task completion/switching and leaving Focus Mode stop the source. Notification
+  playback and the background deadline scheduler remain independent.
+- EN/DE/RU localization, lifecycle regression tests and Chromium/WebKit workflows
+  covering preferences, imported audio persistence/removal and mobile controls.
+
+Music imports/preferences are separate from workspace JSON backup/reset. Browser
+codec, autoplay, memory and storage limitations apply; real-device listening and
+Safari background behavior still need manual verification. Publication and a
+package-version bump are not included in this implementation.
+
 ## v1.3.0 — Notification Sounds (release preparation)
 
 Implemented locally; not yet published. Final verification of the release revision

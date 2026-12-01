@@ -54,7 +54,17 @@ commit. [Capture details](docs/media/README.md).
   preview it, and optionally normalize its volume. Saved fragments include an end
   fade and stay locally in IndexedDB.
 
-Music remains an **In development** panel, planned for v1.4.0.
+- **Set the atmosphere** — two original synthesized music loops and a rain texture,
+  with independent volume, 15-second previews and your own imported tracks. Music
+  follows active Focus Mode (including overtime), pauses with the focus session,
+  and stops when leaving Focus Mode. Expand the unified glass focus dock to switch
+  tracks, play/pause, adjust volume or disable music; collapsing it keeps music playing.
+
+Music & Atmosphere is implemented locally for v1.4.0; publication is not claimed.
+Imported music is stored separately from notification sounds (up to 20 files,
+30 MB per source, browser-decodable formats and a 128 MiB post-decode buffer guard).
+Music preferences and binary files are not included in workspace JSON backups or
+cleared by workspace reset; delete tracks in Music or clear site data.
 
 ## Built with
 
@@ -140,7 +150,7 @@ accessibility audit. [Reliability details](RELIABILITY.md).
 
 v1.2.0 — Localization & Settings was published on 2026-11-30.
 v1.3.0 — Notification Sounds is prepared locally for publication; final release-revision
-verification is pending. Next: v1.4.0 — Music & Atmosphere.
+verification is pending. v1.4.0 — Music & Atmosphere is now implemented locally.
 See the [English release draft](docs/release/v1.3.0.md) and
 [verification evidence and limitations](RELIABILITY.md#v130-verification-status). [Development roadmap](ROADMAP.md).
 

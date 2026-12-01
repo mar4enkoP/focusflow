@@ -51,7 +51,13 @@ Read the roadmap status notes before treating old requirements as future scope.
   stores processed custom WAV fragments in IndexedDB; audio/audioFragment.ts handles
   decoding, waveform data, bounded trimming, normalization and end fades. Previews and
   timer alerts share one player. Backups include audio preferences, not binary files.
-  Music remains a v1.4.0 placeholder; v1.3.0 notifications are implemented.
+  Music is implemented independently in stores/music.ts and audio/musicAudio.ts.
+  audio/musicLibrary.ts stores track bytes in separate IndexedDB storage to avoid
+  WebKit file-backed Blob serialization failures. App.vue supplies focus-view state;
+  timer.isFocusing and workspace access gate automatic playback. Preserve overtime,
+  cancel pending previews on dismissal, and never couple music to notification audio.
+  FocusControlBar/MusicControls/MusicSettings provide the UI. Music preferences and
+  imports remain separate from workspace JSON backups and reset.
 
 Tooling uses ESM, Vite's Vue plugin, the @ alias, TypeScript, Pinia, scoped SCSS,
 Vitest/jsdom/Vue Test Utils, Playwright Chromium and WebKit, flat ESLint, Oxlint and Prettier.
