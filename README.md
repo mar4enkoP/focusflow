@@ -24,7 +24,7 @@ account or backend required.
 | ![Historical focus timer](docs/media/focus.png) | ![Historical theme settings](docs/media/settings.png) |
 
 Screenshots and the [short onboarding recording](docs/media/onboarding.webm) show
-a historical v1.1.0 candidate with sample data, not the current v1.2.0 interface. The hosted demo may follow a different
+a historical v1.1.0 candidate with sample data, not the current v1.3.0 interface. The hosted demo may follow a different
 commit. [Capture details](docs/media/README.md).
 
 ## What you can do
@@ -46,15 +46,22 @@ commit. [Capture details](docs/media/README.md).
 - **Manage local data** — export recovery JSON, validate and import a backup, or
   reset the workspace with confirmation. Imported running timers resume paused.
 
-Music and notifications currently have **In development** panels. Background
-music and notification sounds are not implemented.
+- **Hear countdown notifications** — Silent, Chime or Alarm, with four original short
+  sounds and four melodies, volume control and previews. Stop an alert beside the
+  focus progress bar without interrupting overtime.
+- **Use your own audio** — import browser-decodable files up to 10 MB, choose a
+  fragment on a waveform (up to 5 seconds for Sound or 30 seconds for Melody),
+  preview it, and optionally normalize its volume. Saved fragments include an end
+  fade and stay locally in IndexedDB.
+
+Music remains an **In development** panel, planned for v1.4.0.
 
 ## Built with
 
 **Vue 3 · TypeScript · Pinia · Vite · SCSS**
 
 Vitest and Vue Test Utils cover domain and component behavior. Playwright covers
-Chromium workflows. ESLint, Oxlint, Prettier, and TypeScript run in GitHub Actions.
+Chromium and WebKit workflows. ESLint, Oxlint, Prettier, and TypeScript run in GitHub Actions.
 
 ## Run locally
 
@@ -83,23 +90,24 @@ npx eslint .
 npx oxlint .
 npx prettier --check .
 npm run build
-npx playwright install chromium
+npm run test:e2e:setup
 npm run test:e2e
 ```
 
-On Linux, use `npx playwright install --with-deps chromium`. The E2E suite starts
+The setup script installs Chromium, WebKit and required OS dependencies. The E2E suite starts
 a production preview on port 4173. [Browser test guide](src/e2e/README.md).
 
 ## Architecture and reliability
 
-| Area                                               | Responsibility                                                |
-| -------------------------------------------------- | ------------------------------------------------------------- |
-| `src/components/`                                  | Task flows, timer, settings, planner, analytics, and lighting |
-| `src/stores/`                                      | Shared task, timer, history, planner, and ownership state     |
-| `src/planning.ts`, `estimation.ts`, `analytics.ts` | Scheduling and derived metrics                                |
-| `src/workspace.ts`, `workspaceOwnership.ts`        | Exclusive Web Lock and page lifecycle                         |
-| `src/persistence.ts`, `workspaceTransfer.ts`       | Validated storage, backup import, and reset                   |
-| `src/visuals/`, `src/assets/`, `src/i18n.ts`       | Motion helpers, styles, and translations                      |
+| Area                                                                     | Responsibility                                                           |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| `src/components/`                                                        | Task flows, timer, settings, planner, analytics, and lighting            |
+| `src/stores/`                                                            | Shared task, timer, history, planner, and ownership state                |
+| `src/planning.ts`, `estimation.ts`, `analytics.ts`                       | Scheduling and derived metrics                                           |
+| `src/workspace.ts`, `workspaceOwnership.ts`                              | Exclusive Web Lock and page lifecycle                                    |
+| `src/persistence.ts`, `workspaceTransfer.ts`                             | Validated storage, backup import, and reset                              |
+| `src/audio/`, `src/stores/notifications.ts`, `src/timerNotifications.ts` | Local sounds, preferences, imports and owner-only deadline notifications |
+| `src/visuals/`, `src/assets/`, `src/i18n.ts`                             | Motion helpers, styles, and translations                                 |
 
 One cooperating tab owns workspace writes. Waiting tabs are read-only and hydrate
 the latest saved data before becoming editable. Storage validation protects
@@ -119,13 +127,22 @@ accessibility audit. [Reliability details](RELIABILITY.md).
 - The planner uses wall-clock time. Moving the clock backward can increase its
   remaining budget. Review and recalculate after correcting system time.
 - Exact elapsed work cannot always be reconstructed across clock changes.
-- Automated browser coverage targets Chromium. Cross-browser, accessibility, and
-  broader visual reviews remain release work.
+- Automated browser coverage targets Chromium and Playwright WebKit. Real Safari,
+  macOS Spaces/fullscreen video, accessibility and broader visual reviews remain manual.
+- Audio requires browser permission/user interaction. A Dedicated Worker schedules
+  absolute deadlines, but OS/process suspension can delay notifications until execution
+  resumes. There are no silent keep-alives or guaranteed background alarms.
+- Audio decoding depends on browser codecs. The importer checks a 128 MiB decoded
+  buffer limit after decoding; very large decoded sources may exhaust memory earlier.
+  Up to 20 custom files are stored locally. JSON backups include preferences, not
+  audio binaries; workspace reset preserves the separate audio library.
 - Close or reload older tabs when upgrading so every tab uses the ownership protocol.
 
-The local v1.2.0 scope is Localization & Settings. Planned releases are
-v1.3.0 — Notification Sounds and v1.4.0 — Music & Atmosphere.
-Broader browser/accessibility testing remains outstanding. [Development roadmap](ROADMAP.md).
+v1.2.0 — Localization & Settings was published on 2026-11-30.
+v1.3.0 — Notification Sounds is prepared locally for publication; final release-revision
+verification is pending. Next: v1.4.0 — Music & Atmosphere.
+See the [English release draft](docs/release/v1.3.0.md) and
+[verification evidence and limitations](RELIABILITY.md#v130-verification-status). [Development roadmap](ROADMAP.md).
 
 ## License and reuse
 

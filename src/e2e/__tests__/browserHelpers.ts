@@ -45,12 +45,20 @@ export async function instrument(context: BrowserContext, violations: string[]) 
         return set.call(this, key, value)
       }
       if (navigator.locks) {
-        const request = navigator.locks.request.bind(navigator.locks)
-        Object.defineProperty(navigator.locks, 'request', {
-          value: (name: string, options: LockOptions, callback: LockGrantedCallback<unknown>) => {
+        // Instrument the prototype: WebKit can recreate the navigator.locks wrapper
+        // after navigation/GC, losing an own-property override on that wrapper.
+        const prototype = Object.getPrototypeOf(navigator.locks) as LockManager
+        const request = prototype.request
+        Object.defineProperty(prototype, 'request', {
+          value: function (
+            this: LockManager,
+            name: string,
+            options: LockOptions,
+            callback: LockGrantedCallback<unknown>,
+          ) {
             // Deliberate test-only mutation: per-tab names destroy shared exclusion.
             const actualName = breakLocks ? name + crypto.randomUUID() : name
-            return request(actualName, options, async (lock) => {
+            return request.call(this, actualName, options, async (lock) => {
               if (name !== lockName || !lock) return callback(lock)
               audit.held = true
               audit.reads = {}

@@ -1,9 +1,51 @@
 # Changelog
 
-## v1.2.0 — Localization & Settings (unreleased)
+## v1.3.0 — Notification Sounds (release preparation)
 
-Implemented locally; publication and fresh release verification are not claimed.
-Package metadata still reads 1.1.0.
+Implemented locally; not yet published. Final verification of the release revision
+is pending. [English release draft](docs/release/v1.3.0.md).
+
+### Added
+
+- Silent, Chime and Alarm modes, four original synthesized short sounds and four
+  melodies, persisted selections/volume, previews and a focus-mode mute/stop control.
+- Browser-decodable audio imports up to 10 MB, a waveform fragment editor with
+  draggable boundaries and numeric timing, preview/stop, optional peak normalization
+  and a short end fade. Sound fragments are limited to 5 seconds; melodies to 30.
+- Local IndexedDB storage for up to 20 processed audio files; no uploads or services.
+- English, German and Russian notification controls; inline animated import editor
+  and coordinated appearance of the focus progress bar and audio control.
+- Chromium and WebKit browser setup and CI coverage.
+
+### Fixed
+
+- Deadline scheduling independent of visible UI polling, using a Dedicated Worker
+  and one-shot fallback while preserving absolute deadlines and Web Lock ownership.
+- Notification eligibility after timer reset/restart and duplicate prevention across
+  recovery, ownership transfer and visibility restoration; overtime remains independent.
+- Remembered-task menu focus handling in WebKit when deleting its last entry.
+- WebKit E2E lock instrumentation now observes the API prototype rather than a
+  temporary navigator.locks wrapper; ownership/hydration assertions remain intact.
+
+### Known limitations
+
+- Autoplay restrictions and suspended browsers/operating systems can prevent or delay
+  sound. Playwright WebKit does not establish real Safari background timing guarantees.
+- Supported import formats depend on browser decoding. The 128 MiB decoded-buffer
+  guard runs after decoding; source duration has no separate cap.
+- JSON backups include sound preferences but not custom audio binaries. Workspace
+  reset preserves the separate audio library; clearing site data removes it.
+- Background music and external audio integrations are not included.
+
+### Verification evidence
+
+Separate user-confirmed runs: 279/279 unit/integration tests, 25/25 Chromium E2E,
+25/25 WebKit E2E, 6/6 repeated WebKit stability checks, TypeScript, ESLint, Oxlint,
+Prettier and production build. These are not a combined final release-revision run.
+
+## v1.2.0 — Localization & Settings — 2026-11-30
+
+Officially published on 2026-11-30.
 
 - German localization, persisted language preference, document language and backup support.
 - Settings-local language confirmation with cancellation, Escape, focus restoration
@@ -14,7 +56,8 @@ Package metadata still reads 1.1.0.
 - Compact glass language and data-recovery controls and readable sidebar wrapping.
 - Localization, confirmation and theme-state regression tests.
 
-Notification sounds and music are not included: planned for v1.3.0 and v1.4.0.
+Notification sounds and music were not included in v1.2.0; they were scheduled for
+v1.3.0 and v1.4.0 respectively.
 
 ## v1.1.0 — published
 

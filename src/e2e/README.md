@@ -1,10 +1,10 @@
 # Browser regression tests
 
-The Chromium smoke suite runs against the production build served by Vite preview.
+The Chromium and WebKit regression suite runs against the production build served by Vite preview.
 Each test gets an isolated browser context. Concurrent tabs share that context and
 the same origin, so they use the real shared LocalStorage and Web Locks service.
 
-Install dependencies with `npm ci`, then install Chromium and run:
+Install dependencies with `npm ci`, then install Chromium and WebKit and run:
 
 ```sh
 npm run test:e2e:setup
@@ -12,16 +12,16 @@ npm run build
 npm run test:e2e
 ```
 
-The setup script installs Chromium and required OS dependencies (`--with-deps`). CI runs the suite
+The setup script installs Chromium, WebKit and required OS dependencies (`--with-deps`). CI runs the suite
 after the production build with two workers and no retries. Failure traces,
 screenshots, and the HTML report are uploaded for seven days.
 
 To keep browser downloads inside this repository on Windows, set
-`$env:PLAYWRIGHT_BROWSERS_PATH='0'` in PowerShell before **both** installing Chromium
+`$env:PLAYWRIGHT_BROWSERS_PATH='0'` in PowerShell before **both** installing both browsers
 and running tests. CI also uses this setting. Generated reports and browser files
 are ignored by Git.
 
-## v1.2.0 evidence scope
+## Current evidence scope
 
 Settings scenarios cover theme locking/selection, backups and confirmed Russian
 switching with persistence. Settings opens on Language; theme scenarios explicitly
@@ -38,7 +38,7 @@ three-language browser coverage. No tests were run for this documentation update
 - Owner reload, navigation, and repeated tab creation preserve saved changes.
 - Missing Web Locks support remains read-only.
 - A populated former owner cannot mutate its stores or write when its stale timer
-  passes its deadline. This uses explicit lifecycle events in Chromium and a
+  passes its deadline. This uses explicit lifecycle events and a
   controlled clock, supplementing the real navigation tests.
 - Task editing, ordering, completion, deletion, paused timer recovery, extensions,
   and forgetting remembered tasks still work.
@@ -48,7 +48,7 @@ three-language browser coverage. No tests were run for this documentation update
 - Quota failure plus an unhandled rejection retains current state through a manual
   UI recovery and exports a recovery JSON without altering stored data.
 
-Missing Chromium is a hard Playwright launch failure, never a skipped test. Run
+A missing configured browser is a hard Playwright launch failure, never a skipped test. Run
 the setup script before testing; the test command deliberately does not swallow
 installation or launch errors.
 
@@ -90,9 +90,12 @@ or read-only snapshot feature is claimed.
 
 ## Limits
 
-Only Chromium is configured. Navigation tests exercise real navigation and return,
+Chromium and WebKit are configured. Navigation tests exercise real navigation and return,
 but do not assert that a browser chose BFCache rather than reloading. Renderer
-crashes, OS suspension, Firefox, Safari/WebKit, and exhaustive visual regression
+crashes, OS suspension, Firefox, real Safari background behavior, and exhaustive visual regression
 coverage remain outside this smoke suite. Older application versions that do not
 use the shared lock can still write; users must close or reload pre-fix tabs.
 LocalStorage's three keys also remain separate writes rather than one transaction.
+
+The separate pre-release results are recorded in [RELIABILITY.md](../../RELIABILITY.md#v130-verification-status).
+They do not replace final verification of the v1.3.0 release revision.

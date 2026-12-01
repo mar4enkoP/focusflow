@@ -18,8 +18,9 @@ surface; it does not fade/remount the application. Sidebar labels wrap readably.
 
 Classic/Horizon cards sit side by side. Whole-card selection uses subtle contour
 lighting and an applying spinner followed by applied status. Scene and card motion
-share timing. Language/data controls use compact glass rows. Music and
-Notifications are placeholders only.
+share timing. Language/data controls use compact glass rows. Notifications provides compact
+Chime/Alarm controls, a mute bell, previews, volume and an inline waveform import
+editor. The focus dock includes a mute/stop control. Music remains a placeholder.
 
 These patterns supersede older references below to separate music/appearance
 buttons beside the task dock. The remaining layout guidance records design targets,

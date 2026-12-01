@@ -9,7 +9,7 @@ import { useTimerPulse } from '../composables/useTimerPulse'
 
 afterEach(() => vi.useRealTimers())
 
-it('polls only active visible work, reconciles return, and cleans up', async () => {
+it('refreshes visible UI independently of the workspace deadline scheduler', async () => {
   vi.useFakeTimers()
   const pinia = createOwnedPinia()
   const timer = useTimerStore(pinia)
@@ -37,6 +37,7 @@ it('polls only active visible work, reconciles return, and cleans up', async () 
     document.dispatchEvent(new Event('visibilitychange'))
     expect(vi.getTimerCount()).toBe(0)
     vi.advanceTimersByTime(61_000)
+    expect(timer.state).toBe('running')
     hidden = false
     document.dispatchEvent(new Event('visibilitychange'))
     await nextTick()

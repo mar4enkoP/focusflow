@@ -1,6 +1,6 @@
 # Historical release visuals
 
-These assets show a v1.1.0 candidate, not the current v1.2.0 interface.
+These assets show a v1.1.0 candidate, not the current v1.3.0 interface.
 New screenshots of localization and redesigned Settings remain to be captured.
 
 Captured from the local production build on 2026-11-20 using Chromium, 1440×900,

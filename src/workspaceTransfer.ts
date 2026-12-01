@@ -1,7 +1,9 @@
+import { SOUND_SETTINGS_KEY, validSoundSettings } from './audio/soundLibrary'
 import { createPinia, disposePinia, getActivePinia, setActivePinia, type Pinia } from 'pinia'
 import { createEmergencyExport } from './emergencyExport'
 import { STORAGE_KEY, MEMORY_STORAGE_KEY, PLAN_STORAGE_KEY, validTimer } from './persistence'
 import { APPEARANCE_KEY } from './stores/appearance'
+import { NOTIFICATION_KEY, isNotificationMode } from './audio/notificationAudio'
 import { useWorkspaceAccessStore } from './stores/workspaceAccess'
 import { validateTask, type Task } from './stores/tasks'
 import { useFocusHistoryStore } from './stores/focusHistory'
@@ -13,6 +15,8 @@ export const workspaceKeys = [
   MEMORY_STORAGE_KEY,
   PLAN_STORAGE_KEY,
   APPEARANCE_KEY,
+  NOTIFICATION_KEY,
+  SOUND_SETTINGS_KEY,
   'focusflow.language',
 ]
 export function readBackup(text: string): Record<string, string> {
@@ -58,6 +62,10 @@ export function readBackup(text: string): Record<string, string> {
     !['en', 'ru', 'de'].includes(current['focusflow.language'])
   )
     throw new Error('Invalid language')
+  if (NOTIFICATION_KEY in current && !isNotificationMode(current[NOTIFICATION_KEY]))
+    throw new Error('Invalid notification mode')
+  if (SOUND_SETTINGS_KEY in current && !validSoundSettings(current[SOUND_SETTINGS_KEY]))
+    throw new Error('Invalid sound settings')
   const active = getActivePinia()
   const sandbox = createPinia()
   try {
@@ -88,7 +96,7 @@ export function readBackup(text: string): Record<string, string> {
       .filter((key) => key in current)
       .map((key) => [
         key,
-        key === APPEARANCE_KEY || key === 'focusflow.language'
+        key === APPEARANCE_KEY || key === NOTIFICATION_KEY || key === 'focusflow.language'
           ? current[key]
           : JSON.stringify(current[key]),
       ]),

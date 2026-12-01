@@ -2,10 +2,20 @@
 import { t } from '@/i18n'
 import { useWorkspaceAccessStore } from '@/stores/workspaceAccess'
 import { computed } from 'vue'
+import { useNotificationsStore } from '@/stores/notifications'
 import { useTimerStore } from '@/stores/timer'
 import AppIcon from '@/components/AppIcon.vue'
 const access = useWorkspaceAccessStore()
 const timer = useTimerStore()
+const notifications = useNotificationsStore()
+function toggleTimer() {
+  if (timer.isFocusing) timer.pause()
+  else {
+    // Unlock in the actual Start click, including keyboard/touch activation.
+    notifications.enableSound()
+    timer.continueFocus()
+  }
+}
 const display = computed(() => {
   const seconds = Math.ceil(timer.remaining / 1000)
   return `${Math.floor(seconds / 60)
@@ -52,7 +62,7 @@ const display = computed(() => {
         class="play"
         :aria-label="t(timer.isFocusing ? 'Pause timer' : 'Start or resume timer')"
         :disabled="!access.canEdit || !timer.task"
-        @click="timer.isFocusing ? timer.pause() : timer.continueFocus()"
+        @click="toggleTimer"
       >
         <AppIcon :name="timer.isFocusing ? 'pause' : 'play'" />
       </button>
@@ -68,6 +78,9 @@ const display = computed(() => {
     <button class="add-time" :disabled="!access.canEdit || !timer.task" @click="timer.addTime">
       {{ t(' +5 min ') }}
     </button>
+    <p v-if="notifications.playbackNotice" class="sound-notice" role="status">
+      {{ t(notifications.playbackNotice) }}
+    </p>
   </section>
 </template>
 <style scoped lang="scss">
@@ -76,6 +89,13 @@ const display = computed(() => {
   width: 100%;
   margin: 0 auto;
   padding-top: 0;
+}
+.sound-notice {
+  max-width: 360px;
+  margin: 12px auto 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
 }
 .task-title,
 .planned {

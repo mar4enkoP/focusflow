@@ -1,6 +1,7 @@
 import { watch } from 'vue'
 import type { Pinia } from 'pinia'
 import { installPersistence } from './persistence'
+import { installTimerNotifications } from './timerNotifications'
 import { useWorkspaceAccessStore } from './stores/workspaceAccess'
 import { createWorkspaceOwnership, type WorkspaceLockManager } from './workspaceOwnership'
 
@@ -12,6 +13,7 @@ export function startWorkspace(
 ) {
   const access = useWorkspaceAccessStore(pinia)
   const stopPersistence = installPersistence(pinia)
+  const stopNotifications = installTimerNotifications(pinia)
   let coordinator = createWorkspaceOwnership(access, getLocks)
   let hidden = false
   let disposed = false
@@ -45,6 +47,7 @@ export function startWorkspace(
     lifecycle.removeEventListener('pagehide', hide)
     lifecycle.removeEventListener('pageshow', show)
     stopErrors()
+    stopNotifications()
     const released = coordinator.dispose()
     stopPersistence()
     await released
