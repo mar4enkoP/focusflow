@@ -1,4 +1,84 @@
 export const de: Record<string, string> = {
+  Harbor: 'Hafen',
+  'Choose an audio file up to 10 MB.': 'Wähle eine Audiodatei bis 10 MB.',
+  'Could not import audio. This browser could not decode the file.':
+    'Import fehlgeschlagen. Dieser Browser konnte die Datei nicht dekodieren.',
+  'Audio fragment': 'Audioausschnitt',
+  'Audio waveform': 'Audio-Wellenform',
+  'Decoding audio…': 'Audio wird dekodiert…',
+  'Drag the edges or enter times in seconds.': 'Ziehe die Ränder oder gib Zeiten in Sekunden ein.',
+  'Maximum fragment': 'Maximale Länge',
+  'Fragment start': 'Anfang',
+  'Fragment end': 'Ende',
+  'Fragment length': 'Dauer',
+  'Normalize volume': 'Lautstärke normalisieren',
+  'Save fragment': 'Ausschnitt speichern',
+  'Could not process this fragment.': 'Dieser Ausschnitt konnte nicht verarbeitet werden.',
+  'Could not save this fragment.': 'Dieser Ausschnitt konnte nicht gespeichert werden.',
+  'This audio requires too much memory. Choose a smaller file.':
+    'Diese Audiodatei benötigt zu viel Arbeitsspeicher. Wähle eine kleinere Datei.',
+  'Could not decode audio. Choose a supported file up to 10 MB.':
+    'Audio konnte nicht dekodiert werden. Wähle eine unterstützte Datei bis 10 MB.',
+  'Browser-supported audio · up to 10 MB': 'Vom Browser unterstütztes Audio · bis 10 MB',
+  'Sounds stop after 5 seconds.': 'Signale enden nach spätestens 5 Sekunden.',
+  'Mute notifications': 'Benachrichtigungen stummschalten',
+  'Unmute notifications': 'Benachrichtigungston einschalten',
+  Stop: 'Stopp',
+  Sounds: 'Klänge',
+  'Preview sound': 'Klang anhören',
+  'Delete sound': 'Klang löschen',
+  'Import sound': 'Klang importieren',
+  'Saving sound…': 'Klang wird gespeichert…',
+  Volume: 'Lautstärke',
+  Crystal: 'Kristall',
+  Dewdrop: 'Tautropfen',
+  Bloom: 'Blüte',
+  Pebble: 'Kiesel',
+  Daybreak: 'Tagesanbruch',
+  Drift: 'Schweben',
+  Aurora: 'Polarlicht',
+  'Chimes stop after 3 seconds.': 'Kurze Signale enden nach spätestens 3 Sekunden.',
+  'Alarms stop automatically within 30 seconds.':
+    'Melodien enden automatisch nach spätestens 30 Sekunden.',
+  'Could not read this audio file.': 'Diese Audiodatei konnte nicht gelesen werden.',
+  'Custom sound unavailable. A built-in sound is selected.':
+    'Eigener Klang nicht verfügbar. Ein integrierter Klang wurde ausgewählt.',
+  'Local audio storage is unavailable.': 'Der lokale Audiospeicher ist nicht verfügbar.',
+  'Choose an MP3, WAV or OGG file up to 10 MB.': 'Wähle eine MP3-, WAV- oder OGG-Datei bis 10 MB.',
+  'You can keep up to 20 custom sounds.': 'Du kannst bis zu 20 eigene Klänge speichern.',
+  'Could not import audio. Choose a playable MP3, WAV or OGG file.':
+    'Import fehlgeschlagen. Wähle eine abspielbare MP3-, WAV- oder OGG-Datei.',
+  'Could not delete this sound.': 'Dieser Klang konnte nicht gelöscht werden.',
+  'Custom sound is not ready. Select it again or choose a built-in sound.':
+    'Eigener Klang noch nicht bereit. Wähle ihn erneut oder nutze einen integrierten Klang.',
+  Silent: 'Lautlos',
+  Chime: 'Klang',
+  Alarm: 'Alarm',
+  'No notification sound.': 'Kein Benachrichtigungston.',
+  'A gentle two-second chime.': 'Ein sanfter, zwei Sekunden langer Klang.',
+  'A soft melody for up to 24 seconds.': 'Eine sanfte Melodie für bis zu 24 Sekunden.',
+  'Play a sound when the countdown ends. Focus time continues until you stop it.':
+    'Ein Ton am Ende des Countdowns. Die Fokuszeit wird weiter erfasst, bis du sie stoppst.',
+  'Notification sound': 'Benachrichtigungston',
+  'Stop sound': 'Ton stoppen',
+  'Enable sound': 'Ton aktivieren',
+  'Alarm playing': 'Alarm wird abgespielt',
+  'Chime playing': 'Klang wird abgespielt',
+  'Sounds play only in the active, visible workspace. Missed notifications are not replayed.':
+    'Töne erklingen nur im aktiven, sichtbaren Arbeitsbereich. Verpasste Benachrichtigungen werden nicht nachgeholt.',
+  'Sound settings are available in the active tab.':
+    'Toneinstellungen sind im aktiven Tab verfügbar.',
+  'Sound was blocked. Enable sound before the next timer finishes.':
+    'Der Ton wurde blockiert. Aktiviere ihn, bevor der nächste Timer abläuft.',
+  'Notification audio is unavailable in this browser.':
+    'Audiobenachrichtigungen sind in diesem Browser nicht verfügbar.',
+  'Could not play the notification. Your timer is unchanged.':
+    'Die Benachrichtigung konnte nicht abgespielt werden. Dein Timer bleibt unverändert.',
+  'Sound preferences could not be loaded. Silent mode is active.':
+    'Toneinstellungen konnten nicht geladen werden. Lautlos ist aktiviert.',
+  'Could not save sound preferences. Changes stay in this visit.':
+    'Toneinstellungen konnten nicht gespeichert werden. Änderungen gelten nur für diesen Besuch.',
+
   Applied: 'Angewendet',
   Horizon: 'Horizont',
   'Soft warm light': 'Sanftes, warmes Licht',

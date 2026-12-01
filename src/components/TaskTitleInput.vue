@@ -51,6 +51,13 @@ function close() {
   managing.value = false
   syncCaret()
 }
+async function focusLeft(event: FocusEvent) {
+  if (root.value?.contains(event.relatedTarget as Node)) return
+  // WebKit can omit relatedTarget when focus crosses the popover boundary.
+  // Check the settled focus before treating that as leaving the field/menu.
+  await nextTick()
+  if (!root.value?.contains(document.activeElement)) close()
+}
 function focusInput() {
   opened.value = true
   syncCaret()
@@ -111,12 +118,7 @@ defineExpose({
 </script>
 
 <template>
-  <div
-    ref="root"
-    class="title-memory"
-    @keydown="keydown"
-    @focusout="!root?.contains($event.relatedTarget as Node) && close()"
-  >
+  <div ref="root" class="title-memory" @keydown="keydown" @focusout="focusLeft">
     <div class="title-label" :class="{ 'minimal-label': minimal }">
       <label for="task-title" data-form-part>{{ t('Task title') }}</label>
     </div>
@@ -199,6 +201,7 @@ defineExpose({
                 class="icon-button"
                 :aria-label="t(`Forget ${entry.title}`)"
                 :title="t('Forget suggestion')"
+                @mousedown.prevent
                 @click="forget(entry.title)"
               >
                 <AppIcon name="trash" />

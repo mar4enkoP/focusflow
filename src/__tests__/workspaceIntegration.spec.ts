@@ -1,3 +1,5 @@
+import { NOTIFICATION_KEY } from '../audio/notificationAudio'
+import { SOUND_SETTINGS_KEY } from '../audio/soundLibrary'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createPinia, disposePinia } from 'pinia'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -168,7 +170,9 @@ it('blocks all action paths and storage access until ownership, then reads every
   )
   await flushPromises()
   expect(a.access.canEdit).toBe(true)
-  expect(readsAtReady).toEqual([[STORAGE_KEY, MEMORY_STORAGE_KEY, PLAN_STORAGE_KEY]])
+  expect(readsAtReady).toEqual([
+    [STORAGE_KEY, MEMORY_STORAGE_KEY, PLAN_STORAGE_KEY, NOTIFICATION_KEY, SOUND_SETTINGS_KEY],
+  ])
   expect(b.access.status).toBe('waiting')
   const secondary = workspace(b)
   tryMutations(b)

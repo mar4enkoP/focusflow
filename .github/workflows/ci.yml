@@ -52,11 +52,11 @@ jobs:
       - name: Production build
         run: npm run build
 
-      - name: Install Chromium
+      - name: Install Chromium and WebKit
         run: npm run test:e2e:setup
 
-      - name: Browser smoke tests
-        run: npm run test:e2e
+      - name: Chromium and WebKit regression tests
+        run: npm run test:e2e -- --project=chromium --project=webkit
 
       - name: Upload browser failure diagnostics
         if: failure()

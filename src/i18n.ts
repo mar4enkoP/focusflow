@@ -20,6 +20,86 @@ export function setLanguage(value: Language) {
   }
 }
 const ru: Record<string, string> = {
+  Harbor: 'Гавань',
+  'Choose an audio file up to 10 MB.': 'Выберите аудиофайл размером до 10 МБ.',
+  'Could not import audio. This browser could not decode the file.':
+    'Не удалось импортировать звук. Браузер не смог декодировать файл.',
+  'Audio fragment': 'Аудиофрагмент',
+  'Audio waveform': 'Звуковая волна',
+  'Decoding audio…': 'Декодирование аудио…',
+  'Drag the edges or enter times in seconds.': 'Перетащите границы или введите время в секундах.',
+  'Maximum fragment': 'Максимальная длина',
+  'Fragment start': 'Начало',
+  'Fragment end': 'Конец',
+  'Fragment length': 'Длина',
+  'Normalize volume': 'Нормализовать громкость',
+  'Save fragment': 'Сохранить фрагмент',
+  'Could not process this fragment.': 'Не удалось обработать фрагмент.',
+  'Could not save this fragment.': 'Не удалось сохранить фрагмент.',
+  'This audio requires too much memory. Choose a smaller file.':
+    'Для этого аудио требуется слишком много памяти. Выберите файл поменьше.',
+  'Could not decode audio. Choose a supported file up to 10 MB.':
+    'Не удалось декодировать аудио. Выберите поддерживаемый файл до 10 МБ.',
+  'Browser-supported audio · up to 10 MB': 'Аудиоформаты браузера · до 10 МБ',
+  'Sounds stop after 5 seconds.': 'Сигналы звучат не дольше 5 секунд.',
+  'Mute notifications': 'Отключить звук уведомлений',
+  'Unmute notifications': 'Включить звук уведомлений',
+  Stop: 'Стоп',
+  Sounds: 'Звуки',
+  'Preview sound': 'Прослушать',
+  'Delete sound': 'Удалить звук',
+  'Import sound': 'Импорт звука',
+  'Saving sound…': 'Сохранение звука…',
+  Volume: 'Громкость',
+  Crystal: 'Кристалл',
+  Dewdrop: 'Роса',
+  Bloom: 'Цветение',
+  Pebble: 'Камешек',
+  Daybreak: 'Рассвет',
+  Drift: 'Парение',
+  Aurora: 'Сияние',
+  'Chimes stop after 3 seconds.': 'Короткие сигналы звучат не дольше 3 секунд.',
+  'Alarms stop automatically within 30 seconds.':
+    'Мелодии автоматически завершаются в течение 30 секунд.',
+  'Could not read this audio file.': 'Не удалось прочитать аудиофайл.',
+  'Custom sound unavailable. A built-in sound is selected.':
+    'Свой звук недоступен. Выбран встроенный звук.',
+  'Local audio storage is unavailable.': 'Локальное хранилище звуков недоступно.',
+  'Choose an MP3, WAV or OGG file up to 10 MB.':
+    'Выберите файл MP3, WAV или OGG размером до 10 МБ.',
+  'You can keep up to 20 custom sounds.': 'Можно хранить до 20 своих звуков.',
+  'Could not import audio. Choose a playable MP3, WAV or OGG file.':
+    'Не удалось импортировать звук. Выберите воспроизводимый файл MP3, WAV или OGG.',
+  'Could not delete this sound.': 'Не удалось удалить звук.',
+  'Custom sound is not ready. Select it again or choose a built-in sound.':
+    'Свой звук ещё не готов. Выберите его повторно или используйте встроенный.',
+  Silent: 'Без звука',
+  Chime: 'Сигнал',
+  Alarm: 'Мелодия',
+  'No notification sound.': 'Без звукового уведомления.',
+  'A gentle two-second chime.': 'Мягкий сигнал длительностью две секунды.',
+  'A soft melody for up to 24 seconds.': 'Спокойная мелодия до 24 секунд.',
+  'Play a sound when the countdown ends. Focus time continues until you stop it.':
+    'Звук по окончании отсчёта. Время фокуса продолжает учитываться, пока вы его не остановите.',
+  'Notification sound': 'Звук уведомления',
+  'Stop sound': 'Остановить звук',
+  'Enable sound': 'Включить звук',
+  'Alarm playing': 'Играет мелодия',
+  'Chime playing': 'Звучит сигнал',
+  'Sounds play only in the active, visible workspace. Missed notifications are not replayed.':
+    'Звуки работают только в активной видимой вкладке. Пропущенные уведомления не воспроизводятся повторно.',
+  'Sound settings are available in the active tab.': 'Настройки звука доступны в активной вкладке.',
+  'Sound was blocked. Enable sound before the next timer finishes.':
+    'Браузер заблокировал звук. Включите звук до следующего окончания таймера.',
+  'Notification audio is unavailable in this browser.':
+    'Звуковые уведомления недоступны в этом браузере.',
+  'Could not play the notification. Your timer is unchanged.':
+    'Не удалось воспроизвести уведомление. Таймер не изменён.',
+  'Sound preferences could not be loaded. Silent mode is active.':
+    'Не удалось загрузить настройки звука. Включён режим без звука.',
+  'Could not save sound preferences. Changes stay in this visit.':
+    'Не удалось сохранить настройки звука. Изменения действуют до закрытия страницы.',
+
   Applied: 'Применено',
   Horizon: 'Горизонт',
   'Soft warm light': 'Мягкий тёплый свет',

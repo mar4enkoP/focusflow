@@ -1,4 +1,7 @@
+import { SOUND_SETTINGS_KEY } from './audio/soundLibrary'
 import type { Pinia } from 'pinia'
+import { NOTIFICATION_KEY } from './audio/notificationAudio'
+import { useNotificationsStore } from './stores/notifications'
 import { useTasksStore } from './stores/tasks'
 import { useTimerStore } from './stores/timer'
 import { useFocusHistoryStore } from './stores/focusHistory'
@@ -30,8 +33,17 @@ export function createEmergencyExport(pinia: Pinia) {
   capture(MEMORY_STORAGE_KEY, () => ({ version: 1, entries: useTaskMemoryStore(pinia).entries }))
   capture(PLAN_STORAGE_KEY, () => ({ version: 1, ...usePlannerStore(pinia).snapshot() }))
   capture(APPEARANCE_KEY, () => useAppearanceStore(pinia).theme)
+  capture(NOTIFICATION_KEY, () => useNotificationsStore(pinia).mode)
+  capture(SOUND_SETTINGS_KEY, () => useNotificationsStore(pinia).settings)
   const stored: Record<string, string | null> = {}
-  for (const key of [STORAGE_KEY, MEMORY_STORAGE_KEY, PLAN_STORAGE_KEY, APPEARANCE_KEY]) {
+  for (const key of [
+    STORAGE_KEY,
+    MEMORY_STORAGE_KEY,
+    PLAN_STORAGE_KEY,
+    APPEARANCE_KEY,
+    NOTIFICATION_KEY,
+    SOUND_SETTINGS_KEY,
+  ]) {
     try {
       stored[key] = localStorage.getItem(key)
     } catch {

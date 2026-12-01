@@ -8,6 +8,7 @@ import { useTasksStore, type Task, type TaskInput } from '@/stores/tasks'
 import AppIcon from '@/components/AppIcon.vue'
 import TaskForm from '@/components/TaskForm.vue'
 import TaskList from '@/components/TaskList.vue'
+import NotificationPlayback from '@/components/NotificationPlayback.vue'
 import FocusTimer from '@/components/FocusTimer.vue'
 import LegacyFocusBackdrop from '@/components/LegacyFocusBackdrop.vue'
 import { useAppearanceStore } from '@/stores/appearance'
@@ -374,25 +375,28 @@ function save(input: TaskInput) {
       :inert="workspaceOpen ? true : undefined"
       :aria-hidden="workspaceOpen || undefined"
     >
-      <button
-        v-if="view === 'focus' && timer.task"
-        class="task-dock focus-dock"
-        :aria-label="t('Open task panel')"
-        :title="t('Back to tasks')"
-        @click="showList"
-      >
-        <AppIcon :name="timer.task.category" />
-        <span class="dock-content">
-          <span class="dock-row">
-            <span class="dock-title">{{ timer.task.title }}</span>
-            <span class="dock-time"
-              >{{ t(Math.round(timer.progress)) }}% &middot;
-              {{ t(Math.ceil(timer.remaining / 60000)) }}{{ t(' min') }}</span
-            >
+      <div v-if="view === 'focus' && timer.task" class="focus-dock-group">
+        <button
+          class="task-dock focus-dock"
+          :aria-label="t('Open task panel')"
+          :title="t('Back to tasks')"
+          @click="showList"
+        >
+          <AppIcon :name="timer.task.category" />
+          <span class="dock-content">
+            <span class="dock-row">
+              <span class="dock-title">{{ timer.task.title }}</span>
+              <span class="dock-time"
+                >{{ t(Math.round(timer.progress)) }}% &middot;
+                {{ t(Math.ceil(timer.remaining / 60000)) }}{{ t(' min') }}</span
+              >
+            </span>
+            <progress :value="timer.progress" max="100" :aria-label="t('Session progress')" />
           </span>
-          <progress :value="timer.progress" max="100" :aria-label="t('Session progress')" />
-        </span></button
-      ><button
+        </button>
+        <NotificationPlayback />
+      </div>
+      <button
         v-else-if="view !== 'list' && (view === 'focus' || store.tasks.length)"
         class="task-dock"
         :aria-label="t('Back to tasks')"
@@ -799,6 +803,31 @@ footer {
 footer.workspace-hidden {
   opacity: 0;
 }
+.focus-dock-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(492px, calc(100vw - 32px));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .focus-dock-group {
+    animation: focus-dock-arrive 720ms cubic-bezier(0.22, 1, 0.36, 1) 100ms backwards;
+  }
+}
+@keyframes focus-dock-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.focus-dock-group .focus-dock {
+  flex: 1;
+  min-width: 0;
+}
 .focus-dock {
   width: 380px;
   height: 56px;
@@ -816,6 +845,18 @@ footer.workspace-hidden {
     flex-shrink: 0;
     width: 20px;
     height: 20px;
+  }
+}
+@media (max-width: 380px) {
+  .focus-dock {
+    padding-inline: 12px;
+    gap: 8px;
+    > svg {
+      display: none;
+    }
+  }
+  .focus-dock .dock-row {
+    gap: 6px;
   }
 }
 .dock-content {

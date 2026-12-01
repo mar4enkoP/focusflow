@@ -33,21 +33,31 @@ Read the roadmap status notes before treating old requirements as future scope.
   AppBoundary.vue and errorRecovery.ts provide recovery boundaries.
 - App.vue coordinates onboarding, tasks, focus, workspace panels and lighting.
 - Pinia stores own tasks, timer, focus history, task memory, planner, deletion undo,
-  appearance and workspace access. The leftover counter store is not the architecture.
+  appearance, notifications and workspace access. The leftover counter store is not the architecture.
 - workspace.ts, workspaceOwnership.ts, persistence.ts and workspaceTransfer.ts
   handle ownership, hydration, validated storage and backups. Preserve write guards,
   corruption protection and timer reliability.
 - planning.ts, estimation.ts and analytics.ts contain domain calculations.
-  composables/useTimerPulse.ts schedules timer synchronization.
+  composables/useTimerPulse.ts refreshes visible UI. timerNotifications.ts and the
+  background deadline scheduler reconcile absolute deadlines independently of visibility;
+  only the hydrated Web Lock owner may notify. Preserve cancellation and deduplication.
 - components/ contains Vue presentation; assets/ contains SCSS tokens and shared
   styles; visuals/ contains geometry and motion helpers, including theme timing.
 - i18n.ts uses English source-string lookup and Russian translations; i18n.de.ts
   supplies German. Preserve English defaults, language storage keys and user text.
 - Settings opens on Language. Classic/Horizon retain their existing stored theme IDs.
-  Music and Notifications are development placeholders, not audio features.
+  Notifications use an independent Web Audio synthesizer and an owner-only timer
+  observer; keep audio failures separate from timer state. audio/soundLibrary.ts
+  stores processed custom WAV fragments in IndexedDB; audio/audioFragment.ts handles
+  decoding, waveform data, bounded trimming, normalization and end fades. Previews and
+  timer alerts share one player. Backups include audio preferences, not binary files.
+  Music remains a v1.4.0 placeholder; v1.3.0 notifications are implemented.
 
 Tooling uses ESM, Vite's Vue plugin, the @ alias, TypeScript, Pinia, scoped SCSS,
-Vitest/jsdom/Vue Test Utils, Playwright Chromium, flat ESLint, Oxlint and Prettier.
+Vitest/jsdom/Vue Test Utils, Playwright Chromium and WebKit, flat ESLint, Oxlint and Prettier.
 Prettier uses single quotes, no semicolons and a 100-character print width.
 Keep tests directly inside src/**/**tests**/ to match tooling patterns.
-Historical audit totals and screenshots do not verify a new change.
+Use `npm run test:e2e:setup` to install both browsers and OS dependencies.
+Historical audit totals and screenshots do not verify a new change. v1.2.0 was
+published on 2026-11-30. v1.3.0 is in release preparation; final revision verification
+remains separate from the confirmed runs listed in RELIABILITY.md.

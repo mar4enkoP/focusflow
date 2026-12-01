@@ -7,6 +7,8 @@ import { useWorkspaceAccessStore } from '@/stores/workspaceAccess'
 import { createEmergencyExport } from '@/emergencyExport'
 import { readBackup, replaceWorkspace } from '@/workspaceTransfer'
 import { STORAGE_KEY } from '@/persistence'
+import { NOTIFICATION_KEY } from '@/audio/notificationAudio'
+import { useNotificationsStore } from '@/stores/notifications'
 
 beforeEach(() => setActivePinia(createOwnedPinia()))
 describe('workspace backups', () => {
@@ -49,5 +51,16 @@ describe('workspace backups', () => {
     expect(() => replaceWorkspace(pinia)).toThrow('Open the active workspace')
     expect(remove).not.toHaveBeenCalled()
     remove.mockRestore()
+  })
+
+  it('round-trips notification preferences while accepting backups from before audio support', () => {
+    const { pinia } = example()
+    useNotificationsStore(pinia).mode = 'alarm'
+    const archive = createEmergencyExport(pinia)
+    expect(readBackup(JSON.stringify(archive))[NOTIFICATION_KEY]).toBe('alarm')
+    delete archive.current[NOTIFICATION_KEY]
+    expect(readBackup(JSON.stringify(archive))[NOTIFICATION_KEY]).toBeUndefined()
+    archive.current[NOTIFICATION_KEY] = 'external-music'
+    expect(() => readBackup(JSON.stringify(archive))).toThrow('Invalid notification mode')
   })
 })

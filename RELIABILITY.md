@@ -51,7 +51,7 @@ it deliberately. Blob URLs are revoked after the browser has consumed the downlo
 
 Settings can export the recovery envelope and import its validated current snapshot.
 Import checks tasks, timer, focus history, remembered entries, planner data, theme,
-and optional language before requesting confirmation. Imported running timers become
+and optional language, notification mode and sound preferences before requesting confirmation. Imported running timers become
 paused. Damaged or incomplete current snapshots are rejected even when raw stored
 strings are present. Raw historical strings are retained for manual recovery.
 
@@ -77,7 +77,7 @@ At deployment also send the following response headers. `frame-ancestors` cannot
 be enforced through a meta tag, and hosting configuration is outside this repository:
 
 ```text
-Content-Security-Policy: default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'
+Content-Security-Policy: default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'
 X-Content-Type-Options: nosniff
 Referrer-Policy: no-referrer
 ```
@@ -92,11 +92,52 @@ de-DE. Language confirmation updates content before revealing Settings, without
 reloading tasks or timers. Cancellation preserves the preference. Theme status,
 card glow and scene transitions share timing and respect reduced motion.
 These changes do not introduce a storage schema or ownership protocol change.
-Notification sounds and background music are not implemented.
+
+## Notification sounds — v1.3.0
+
+Silent is the default for existing and new workspaces. Four original short chimes
+and four finite alarm melodies use local Web Audio synthesis, without network
+resources. Custom fragments play for up to 5 seconds (Sound) or 30 seconds (Melody). The optional
+`focusflow.notifications.v1` preference is included in backups and reset; older
+backups without it remain valid and default to Silent after import.
+
+Only a hydrated, writable owner can notify, including in a background tab. The observer
+reacts once to an explicit, in-memory zero-crossing event emitted by timer
+reconciliation, including internal calls inside other actions. The event is not
+persisted and restore never emits it. Overtime and task completion remain
+unchanged. Restoring an expired timer never sounds, including recovery from a stale
+running snapshot. Playback failure and Silent mode also consume the expiry. Future
+deadlines recovered before expiry can still notify normally.
+
+A reset followed by Start creates a new countdown and a new expiry event. Add time
+also permits another expiry; overtime alone does not. Notification eligibility no
+longer depends on visibility, a five-second tick gap, or comparing wall and monotonic
+clocks. Those filters could silently discard legitimate completions. The owner
+schedules the countdown deadline while hidden instead of continuously polling
+analytics. Visibility changes reconcile the deadline again.
+A throttled or sleeping browser may deliver the event late, when JavaScript resumes;
+it is sounded once if the countdown was still running locally. A page reload or
+ownership recovery still does not replay an already expired snapshot. Backwards
+clock changes retain the timer's existing pause/recovery behavior.
+
+Audio is unlocked on user interaction, including the actual Focus Start click. If
+a previously unlocked context is suspended at expiry, playback makes one bounded
+resume attempt (at most one second). Stop, reset and ownership loss
+cancel it; a late resume never plays the missed event. A blocked or unavailable context reports
+a localized Settings notice, also visible in Focus, instead of failing silently;
+enabling audio never replays an earlier event. Sound
+stops on ownership loss, session change/end or audio-context suspension. Only
+Settings previews stop on hiding; timer alerts are not muted by tab visibility.
+Scheduled node stops bound playback independently of JavaScript timers; a wall-time
+guard also bounds stale playback after a wake-up. Delayed stop callbacks are scoped
+to their playback generation, so an old sound cannot stop a later one. Stop sound is available beside the progress bar in Focus, without changing
+timer, task or analytics data. There is no floating playback banner. Settings uses
+per-row play/pause controls for preview only; pause ends that preview. The shared
+mute bell persists Silent mode and restores the last audible mode when unmuted. Background music remains unimplemented.
 
 ## Historical verification — 2026-11-13
 
-These results describe the historical revision only, not v1.2.0.
+These results describe the historical revision only, not v1.3.0.
 No verification commands were run during this documentation synchronization.
 
 - 170 unit/integration tests passed in 17 files.
@@ -109,3 +150,74 @@ No verification commands were run during this documentation synchronization.
   two workers, zero retries, and failure diagnostics. Missing browsers fail launch.
 - No new dependencies or Git commits were introduced. Firefox/WebKit, deployment
   headers and exhaustive visual/accessibility audits remain outside these checks.
+
+## Local notification library
+
+Notifications now offer four synthesized chimes and four finite synthesized alarm
+melodies. `focusflow.sounds.v1` stores volume and separate selections for both modes;
+older mode-only preferences remain valid. Preview and countdown notifications share
+one player, so they cannot overlap. Pending previews are invalidated by Stop,
+mode changes, hidden documents, timer expiry and ownership loss.
+
+Browser-decodable imports are edited and saved as PCM WAV to the origin-local
+`focusflow-audio` IndexedDB database. Files must be playable in the browser and no larger than 10 MB; source duration
+is unrestricted. The editor retains the decoded source while selecting a fragment;
+only the processed fragment is saved and cached for playback. The library allows 20 imports. Custom chimes
+are faded out at five seconds, alarms at thirty seconds at the latest. Decoded
+selected sounds are prepared ahead of expiry; unavailable files report an error
+without queuing late playback or changing the timer. No media URLs, network access,
+external licenses or CSP exceptions are needed.
+
+JSON workspace backups include sound preferences, not binary audio files. Missing
+custom selections fall back to built-in sounds after import on another device.
+Custom files remain in IndexedDB until individually deleted in Notifications or
+browser site data is cleared; the existing workspace reset clears preferences but
+preserves this separate sound library. Browser storage eviction/private browsing
+can make local files unavailable. Real-device audio and visual checks remain manual; see the separate verification
+status below.
+
+## Workspace background deadline scheduler
+
+The timer store exposes its existing absolute `deadline`; previously background code
+read a property the store did not expose. A workspace-owned Dedicated Worker now
+schedules a single wake-up for that deadline, independently of mounted UI and
+`document.hidden`. A main-thread one-shot fallback covers unavailable/failed workers.
+Tokens arbitrate both delivery paths and invalidate cancelled/replaced deadlines.
+Pause, reset, duration changes and ownership generations synchronously reschedule;
+only the hydrated Web Lock owner reconciles expiry and requests audio. The UI pulse
+only refreshes visible progress/overtime. CSP permits same-origin workers explicitly
+(`worker-src 'self'`), without blob workers or inline-script exceptions.
+
+Scheduled Web Audio was considered: scheduling notes far ahead on the audio clock
+can improve timing, but would let them start without rechecking the wall deadline,
+clock recovery or Web Lock ownership if JavaScript is frozen. This implementation
+retains the owner checkpoint before playback and the existing bounded context-resume
+handling. There are no silent loops or keep-alives. A worker reduces ordinary window
+timer throttling; it cannot guarantee execution while macOS/browser suspends the
+whole process, nor override Safari autoplay/audio suspension. In those cases expiry
+reconciles once execution resumes. Headless WebKit is not a real Safari/Space or
+fullscreen-video timing measurement; manual macOS validation is still required.
+
+The import editor decodes the complete source to select arbitrary start/end times,
+with a 10 MB source-file limit and 128 MiB decoded-memory guard. This guard runs
+after decoding and cannot prevent transient decoder allocations or earlier memory exhaustion. Waveform handles
+and numeric fields select up to five seconds for Sound or thirty for Melody.
+Optional peak normalization targets 95% full scale with no clipping; the saved WAV
+contains a short end fade. Editor previews use the existing single player and are
+cancelled on selection changes, closing, ownership loss or timer notification.
+Existing imported files and selected preset IDs remain compatible.
+
+## v1.3.0 verification status
+
+The user confirmed the following separate successful runs before release preparation:
+
+- 279/279 unit and integration tests.
+- 25/25 Chromium E2E and 25/25 Playwright WebKit E2E.
+- 6/6 repeated checks of the two corrected WebKit scenarios.
+- TypeScript, ESLint, Oxlint, Prettier and production build.
+
+These totals do not certify the final release revision. No test/build/lint cycle was
+run during this release-preparation edit; the user will perform final verification.
+The WebKit fixes address remembered-menu focus loss and test instrumentation of the
+Web Locks API prototype. Production ownership guards and hydration requirements are
+unchanged. Automated WebKit results do not guarantee Safari background playback.

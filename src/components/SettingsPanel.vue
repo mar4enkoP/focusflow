@@ -3,6 +3,7 @@ defineProps<{ themeLocked?: boolean }>()
 import { t } from '@/i18n'
 import ThemeSettings from './ThemeSettings.vue'
 import DataSettings from './DataSettings.vue'
+import NotificationSettings from './NotificationSettings.vue'
 import { language, setLanguage, type Language } from '@/i18n'
 import { nextTick, onBeforeUnmount, ref, useId } from 'vue'
 import AppIcon from './AppIcon.vue'
@@ -136,6 +137,7 @@ const section = defineModel<'Appearance' | 'Data' | 'Language' | 'Music' | 'Noti
               </span>
             </button>
           </div>
+          <NotificationSettings v-else-if="section === 'Notifications'" />
           <div v-else class="coming-soon">
             <AppIcon :name="section === 'Music' ? 'music' : 'bell'" />
             <p>{{ t('In development') }}</p>

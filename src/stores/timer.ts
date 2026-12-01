@@ -1,9 +1,15 @@
 import { useWorkspaceAccessStore } from './workspaceAccess'
-import { computed, ref, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useTasksStore } from './tasks'
 import { useFocusHistoryStore } from './focusHistory'
 import { usePlannerStore } from './planner'
+export interface CountdownExpiry {
+  taskId: string
+  deadline: number
+  occurredAt: number
+}
+
 export const useTimerStore = defineStore('timer', () => {
   const access = useWorkspaceAccessStore()
   const tasks = useTasksStore()
@@ -13,6 +19,8 @@ export const useTimerStore = defineStore('timer', () => {
   const remaining = ref(0)
   const budget = ref(0)
   const deadline = ref<number>()
+  // Ephemeral event: never included in snapshots or replayed during recovery.
+  const countdownExpiry = shallowRef<CountdownExpiry>()
   const state = ref<'ready' | 'running' | 'paused' | 'expired'>('ready')
   const task = computed(() => tasks.tasks.find((t) => t.id === selectedId.value))
   const isFocusing = computed(() =>
@@ -53,7 +61,7 @@ export const useTimerStore = defineStore('timer', () => {
       })
     })
   })
-  function sync() {
+  function reconcile(notify: boolean) {
     if (!access.canMutate) return false
     const now = Date.now()
     const session = history.sessions.find((s) => s.taskId === selectedId.value)
@@ -73,9 +81,19 @@ export const useTimerStore = defineStore('timer', () => {
     if (state.value !== 'running' || deadline.value === undefined) return
     remaining.value = Math.min(budget.value, Math.max(0, deadline.value - now))
     if (!remaining.value) {
+      const endedDeadline = deadline.value
       state.value = 'expired'
       deadline.value = undefined
+      if (notify && access.canEdit && selectedId.value && session?.since !== undefined)
+        countdownExpiry.value = {
+          taskId: selectedId.value,
+          deadline: endedDeadline,
+          occurredAt: now,
+        }
     }
+  }
+  function sync() {
+    return reconcile(true)
   }
   function pause() {
     if (!access.canMutate) return false
@@ -110,6 +128,7 @@ export const useTimerStore = defineStore('timer', () => {
   }
   function reset() {
     if (!access.canMutate) return false
+    countdownExpiry.value = undefined
     history.pause(selectedId.value)
     deadline.value = undefined
     remaining.value = (task.value?.duration ?? 0) * 60000
@@ -181,9 +200,11 @@ export const useTimerStore = defineStore('timer', () => {
     budget.value = active ? value.budget : 0
     state.value = active ? value.state : 'ready'
     deadline.value = active && value.state === 'running' ? value.deadline : undefined
-    return sync()
+    return reconcile(false)
   }
   return {
+    countdownExpiry,
+    deadline,
     snapshot,
     restore,
     selectedId,

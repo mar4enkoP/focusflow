@@ -1,13 +1,15 @@
 # Publication review and historical audit
 
-## Current documentation status — 2026-11-30
+## Current documentation status — 2026-12-01
 
 v1.0.0 and v1.1.0 are officially published. v1.2.0 — Localization & Settings
-is implemented locally and being prepared for release. Notification Sounds is
-planned for v1.3.0; Music & Atmosphere for v1.4.0. Neither audio feature exists yet.
-Package/lockfile metadata still says 1.1.0; changing it is outside this
-documentation-only update. No current test, build, security audit or deployment
-parity result is claimed.
+was published on 2026-11-30. v1.3.0 — Notification Sounds is implemented and being
+prepared for publication; package and lockfile metadata now read 1.3.0.
+Music & Atmosphere is planned next for v1.4.0 and is not implemented.
+See the [English v1.3.0 release draft](v1.3.0.md) and
+[separate confirmed verification runs](../../RELIABILITY.md#v130-verification-status).
+Final release-revision verification, a current security audit and deployment parity
+are not claimed by this documentation update.
 
 The public-viewing/no-general-license decision remains unchanged. Historical
 email exposure and reference/asset decisions were settled in the 2026-11-23
@@ -27,7 +29,7 @@ See [historical media notes](../media/README.md) and the
 Everything below records the earlier audit context. Statements such as “current”,
 “today”, “before publication”, asset absence, dependency versions, test totals and
 publication gates refer to that historical tree. They are not current blockers
-or evidence for v1.2.0. The settled decisions above supersede historical requests
+or evidence for v1.3.0. The settled decisions above supersede historical requests
 for email/asset approval. Old screenshots do not represent the current interface.
 
 > Favicon follow-up: the current application now uses public/favicon-v1.1.0.svg, with
