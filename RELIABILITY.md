@@ -133,7 +133,7 @@ guard also bounds stale playback after a wake-up. Delayed stop callbacks are sco
 to their playback generation, so an old sound cannot stop a later one. Stop sound is available beside the progress bar in Focus, without changing
 timer, task or analytics data. There is no floating playback banner. Settings uses
 per-row play/pause controls for preview only; pause ends that preview. The shared
-mute bell persists Silent mode and restores the last audible mode when unmuted. Background music remains unimplemented.
+mute bell persists Silent mode and restores the last audible mode when unmuted. Background music uses a separate player; see the v1.4.0 section below.
 
 ## Historical verification — 2026-11-13
 
@@ -221,3 +221,116 @@ run during this release-preparation edit; the user will perform final verificati
 The WebKit fixes address remembered-menu focus loss and test instrumentation of the
 Web Locks API prototype. Production ownership guards and hydration requirements are
 unchanged. Automated WebKit results do not guarantee Safari background playback.
+
+## Music & Atmosphere — v1.4.0 implementation
+
+`stores/music.ts` gates playback on a hydrated Web Lock owner, the Focus view and
+`timer.isFocusing`. This includes active overtime. Pausing/completing a session,
+changing tasks, leaving Focus or losing ownership stops the current source; a new
+active session can start the selected track. Manual music pause is independent of
+the timer. Collapsing the player does not change playback. Notification alerts use
+their existing independent player and scheduler, without ducking or muting music.
+
+Two original 16-second synthesized musical loops and synthesized rain/ocean textures
+require no licensed recordings or network access. Imported tracks play their saved full or trimmed range;
+shuffle selects another track within the current category; repeat keeps the current
+track looping. With repeat disabled, natural completion advances to the next track.
+There is no streaming integration. Music Settings previews last at most
+15 seconds and stop on dismissal or document hiding. Tokens invalidate pending
+resume/decode work, preventing dismissed previews or old owners from starting sound.
+Audio resumes on user interaction, with a bounded 1.5-second attempt; failures and
+context suspension show a localized retry message without modifying timer state.
+No silent keep-alives or autoplay-policy bypasses are used.
+
+`focusflow.music.v1` persists enabled state, selection and volume. The separate
+`focusflow-music` IndexedDB database stores up to 20 tracks, at most 30 MB each, as
+bytes rather than file-backed Blob handles (which WebKit can reject during storage).
+Browser decoding determines format support. Full-source decoding uses the existing
+128 MiB post-decode guard; it cannot prevent transient allocations before validation.
+Only the current track's decoded buffer is retained by the music engine. Pausing
+music retains its offset; task/view lifecycle changes restart the selected track.
+
+Music preferences and imports are not part of workspace recovery JSON or reset.
+Delete imports in Music or clear site data. Storage denial, eviction and private
+browsing can prevent persistence. Missing selected files fall back to Stillwater.
+Preferences default to disabled, and ownership acquisition reloads stored settings.
+The CSP and production dependencies are unchanged. Real Safari/macOS sleep behavior
+and subjective listening quality still require manual verification; browser tests
+exercise playback state, decoding, storage and controls, not audible output quality.
+
+Implementation verification on 2026-12-02: 286/286 unit/integration tests,
+54/54 production E2E tests (27 Chromium and 27 WebKit), production build with
+TypeScript, ESLint/Oxlint on changed source/test files, and Prettier checks on
+changed source/test files passed. The two new browser scenarios include a real
+PCM audio import/preview, reload persistence, deletion, focus player controls and
+390 px layout. Mobile screenshots were inspected. These are automated playback
+and UI checks, not a claim of manual listening or real Safari background testing.
+
+Music library refinements: Music and Atmosphere are separate categories (including
+Rainfall and Ocean synthesis). Imported files retain their category. ID3v2.3/2.4
+TIT2/TPE1/APIC metadata is read within a 2 MiB bound; unsupported/compressed tags
+are ignored, with filename fallback. Other metadata containers are not parsed.
+Users can edit the title/artist and upload a JPEG, PNG or WebP cover up to 2 MB
+and 8 million pixels. Artwork is stored locally as bytes and rendered on canvas,
+without changing CSP. Missing artist fields are omitted; missing artwork uses the player’s built-in visual fallback.
+Preset artwork is an original vector illustration, credited to FocusFlow.
+
+## v1.4.0 release verification
+
+Release preparation on 2026-12-02; Feature Freeze. Package/lockfile version: 1.4.0.
+No commit, tag, deployment or publication was performed. Earlier totals above are
+historical and must not be combined with this run.
+
+Confirmed in this preparation:
+
+- TypeScript type-check and production build passed.
+- Repository-wide ESLint, Oxlint and Prettier check passed.
+- 293 unit/integration tests passed in 32 files.
+- 54/54 production E2E tests passed: 27 Chromium and 27 WebKit, zero retries
+  (2.3 minutes). These cover onboarding, themes, recovery/CSP, timer deadlines,
+  music import/player and multi-tab ownership. They do not measure real audible output.
+- Local links in the release-facing documentation resolve to existing files.
+- The HTTPS demo returned HTTP 200; hosted revision parity was not established.
+- The current audio-editor screenshot is a real production Chromium capture.
+
+The stabilization fix gates automatic music on completed library hydration after
+ownership transfer and resets missing shuffle/repeat preferences. A regression
+test holds the library promise pending to verify no premature playback.
+The unused starter counter store was removed after checking references.
+No timer/persistence schema or Web Lock protocol changes were made.
+
+### Dependency audit
+
+The live npm audit initially reported one critical and 13 moderate affected package
+entries. Compatible dev-tool updates installed cross-spawn 7.1.2, ESLint 10.16.0
+and typescript-eslint 8.74.0. The final audit reports **0 critical/high and 5 moderate**
+affected dev-package entries; production-only audit reports **0**.
+
+Remaining entries are @vue/test-utils, js-beautify, editorconfig, glob and minimatch.
+These are transitive test-tool findings, not five independent vulnerabilities.
+The registry suggests an incompatible Vue Test Utils downgrade for part of the chain;
+no forced downgrade or major override was applied. Remaining advisories:
+[glob cancellation](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4),
+[glob](https://github.com/advisories/GHSA-qxr8-q827-836c),
+[minimatch amplification](https://github.com/advisories/GHSA-g3hv-75wg-m249),
+[minimatch escaping](https://github.com/advisories/GHSA-c859-jr93-m5j4).
+Accept this documented dev-tool risk or resolve upstream before publication.
+
+### Manual publication checklist
+
+- Listen to all notification presets and both music/atmosphere categories in real
+  Chrome and Safari; test volume, Stop, simultaneous music/alert and device changes.
+- Test countdown expiry in another tab, fullscreen video, another macOS Space and
+  after sleep. Process suspension may delay delivery; expired reloads must not replay.
+- Import real MP3/WAV/OGG and supported metadata/artwork; trim, preview, save, reload,
+  delete; verify storage-denial/eviction notices. Codec support differs by browser.
+- Check EN/DE/RU, both themes, keyboard-only navigation, reduced motion, browser zoom
+  and small viewports. Automated tests are not a formal accessibility audit.
+- Export/import workspace data, transfer ownership between tabs and verify that
+  music binaries/preferences remain separate from workspace JSON/reset.
+- Confirm hosted build parity, production CSP/headers, favicon and social text after
+  an explicitly approved deployment. No current social-preview image is shipped.
+- Review remaining dev-tool advisories, then approve the release candidate.
+
+The code candidate passes the recorded automated gates, but final publication
+readiness requires the manual checks and dependency-risk decision above.

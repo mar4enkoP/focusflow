@@ -347,3 +347,11 @@ nav {
   }
 }
 </style>
+
+<style lang="scss">
+/* The hidden Settings list must not remain a scrollable surface behind its editor. */
+.panel-content:has(.settings-surface) {
+  overflow: clip;
+  overscroll-behavior: none;
+}
+</style>

@@ -54,6 +54,9 @@ test('backup import validates files and destructive actions require confirmation
   ).toBeVisible()
   await page.getByRole('button', { name: 'Reset workspace' }).click()
   await expect(page.getByRole('alertdialog')).toBeVisible()
+  await expect(page.locator('.settings-layout')).toHaveAttribute('inert', '')
+  await expect(page.getByRole('dialog', { name: 'Reset this device?', exact: true })).toBeVisible()
+
   await page.getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(page.getByRole('alertdialog')).toHaveCount(0)
   await page

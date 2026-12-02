@@ -2,6 +2,7 @@
 import { t } from '@/i18n'
 import { ref } from 'vue'
 import { getActivePinia } from 'pinia'
+import SettingsSurface from './SettingsSurface.vue'
 import AppIcon from './AppIcon.vue'
 import { useWorkspaceAccessStore } from '@/stores/workspaceAccess'
 import { exportBackup, readBackup, replaceWorkspace } from '@/workspaceTransfer'
@@ -58,32 +59,33 @@ function confirm() {
       ><AppIcon name="arrow" class="action-arrow" />
     </button>
   </div>
-  <div
+  <SettingsSurface
     v-if="pending"
-    class="confirmation"
-    role="alertdialog"
-    aria-labelledby="confirm-data-title"
-    @keydown.esc.stop="pending = undefined"
+    v-slot="{ close }"
+    :title="t(pending === 'reset' ? 'Reset this device?' : 'Replace this workspace?')"
+    @close="pending = undefined"
   >
-    <h4 id="confirm-data-title">
-      {{ t(pending === 'reset' ? 'Reset this device?' : 'Replace this workspace?') }}
-    </h4>
-    <p>
-      {{
-        t(
-          pending === 'reset'
-            ? 'All tasks, history, remembered tasks and preferences on this device will be removed.'
-            : 'Your current tasks, history and preferences will be replaced. Export a copy first if you need them.',
-        )
-      }}
-    </p>
-    <div class="confirmation-actions">
-      <button type="button" @click="pending = undefined">{{ t('Cancel') }}</button
-      ><button type="button" :disabled="!access.canEdit" @click="confirm">
-        {{ t(pending === 'reset' ? 'Reset everything' : 'Import backup') }}
-      </button>
+    <div class="confirmation" role="alertdialog" aria-labelledby="confirm-data-title">
+      <h4 id="confirm-data-title">
+        {{ t(pending === 'reset' ? 'Reset this device?' : 'Replace this workspace?') }}
+      </h4>
+      <p>
+        {{
+          t(
+            pending === 'reset'
+              ? 'All tasks, history, remembered tasks and preferences on this device will be removed.'
+              : 'Your current tasks, history and preferences will be replaced. Export a copy first if you need them.',
+          )
+        }}
+      </p>
+      <div class="confirmation-actions">
+        <button type="button" @click="close">{{ t('Cancel') }}</button
+        ><button type="button" :disabled="!access.canEdit" @click="confirm">
+          {{ t(pending === 'reset' ? 'Reset everything' : 'Import backup') }}
+        </button>
+      </div>
     </div>
-  </div>
+  </SettingsSurface>
   <p v-if="!access.canEdit" class="notice">
     {{ t('Data changes are available in the active tab.') }}
   </p>

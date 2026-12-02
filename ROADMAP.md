@@ -4,13 +4,14 @@
 
 - v1.0.0 and v1.1.0: officially published.
 - v1.2.0 — Localization & Settings: published on 2026-11-30.
-- v1.3.0 — Notification Sounds: implemented; local release preparation, final revision verification pending.
-- v1.4.0 — Music & Atmosphere: planned, not implemented.
+- v1.3.0 — Notification Sounds: implemented; present in local release tags.
+- v1.4.0 — Music & Atmosphere: release candidate; Feature Freeze, not yet published.
 
 M1–M6 are implemented. M7's session planner and analytics are implemented;
 month summaries and a general calendar/day-assignment interface are not present.
 M8 personalization and notification sounds are implemented, including custom audio
-fragment imports. Background music remains planned for the next release, v1.4.0.
+fragment imports. Background music, local track import and the expandable focus player are implemented
+for v1.4.0. Real-device listening and broader visual review remain manual.
 M9 remains future scope without a committed release.
 
 The descriptions below retain original milestone requirements. Current source and
@@ -21,6 +22,13 @@ For every implementation milestone, run relevant Vitest tests in one-shot mode,
 `npm run build` (including type checking), and lint/format review of changed code.
 Manually verify the affected user flow. The requirements below add milestone-specific
 checks; do not introduce test dependencies solely to satisfy this document.
+
+## Feature Freeze
+
+The active feature-development phase ends with v1.4.0. Further work is limited to
+confirmed defects, security, compatibility and documentation. M9 remains a historical
+future idea, not a committed next release. Release requires manual real-device audio
+and deployment checks in addition to the automated gates in RELIABILITY.md.
 
 ## M1 (implemented) — Task management
 
@@ -118,7 +126,7 @@ Charts have readable labels and a textual equivalent.
 week/month boundaries, and daylight-saving transitions. Manually compare displayed
 totals with sample session records and check panel usability.
 
-## M8 (personalization and notification sounds implemented; music planned) — Music, sounds, and personalization
+## M8 (personalization, notification sounds and music implemented) — Music, sounds, and personalization
 
 **Features:** Add optional music/ambient audio, volume and mute controls, completion
 sounds, and appearance preferences using the established floating-panel system.

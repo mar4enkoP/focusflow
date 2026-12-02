@@ -33,7 +33,7 @@ Read the roadmap status notes before treating old requirements as future scope.
   AppBoundary.vue and errorRecovery.ts provide recovery boundaries.
 - App.vue coordinates onboarding, tasks, focus, workspace panels and lighting.
 - Pinia stores own tasks, timer, focus history, task memory, planner, deletion undo,
-  appearance, notifications and workspace access. The leftover counter store is not the architecture.
+  appearance, notifications and workspace access. The unused starter counter store has been removed.
 - workspace.ts, workspaceOwnership.ts, persistence.ts and workspaceTransfer.ts
   handle ownership, hydration, validated storage and backups. Preserve write guards,
   corruption protection and timer reliability.
@@ -51,7 +51,13 @@ Read the roadmap status notes before treating old requirements as future scope.
   stores processed custom WAV fragments in IndexedDB; audio/audioFragment.ts handles
   decoding, waveform data, bounded trimming, normalization and end fades. Previews and
   timer alerts share one player. Backups include audio preferences, not binary files.
-  Music remains a v1.4.0 placeholder; v1.3.0 notifications are implemented.
+  Music is implemented independently in stores/music.ts and audio/musicAudio.ts.
+  audio/musicLibrary.ts stores track bytes in separate IndexedDB storage to avoid
+  WebKit file-backed Blob serialization failures. App.vue supplies focus-view state;
+  timer.isFocusing and workspace access gate automatic playback. Preserve overtime,
+  cancel pending previews on dismissal, and never couple music to notification audio.
+  FocusControlBar/MusicControls/MusicSettings provide the UI. Music preferences and
+  imports remain separate from workspace JSON backups and reset.
 
 Tooling uses ESM, Vite's Vue plugin, the @ alias, TypeScript, Pinia, scoped SCSS,
 Vitest/jsdom/Vue Test Utils, Playwright Chromium and WebKit, flat ESLint, Oxlint and Prettier.
@@ -59,5 +65,7 @@ Prettier uses single quotes, no semicolons and a 100-character print width.
 Keep tests directly inside src/**/**tests**/ to match tooling patterns.
 Use `npm run test:e2e:setup` to install both browsers and OS dependencies.
 Historical audit totals and screenshots do not verify a new change. v1.2.0 was
-published on 2026-11-30. v1.3.0 is in release preparation; final revision verification
-remains separate from the confirmed runs listed in RELIABILITY.md.
+published on 2026-11-30. v1.3.0 exists in local release tags. v1.4.0 is in Feature Freeze/release preparation;
+current verification and manual limitations are recorded in RELIABILITY.md.
+Do not add features during the freeze. Audio editors use SettingsSurface and a shared
+AudioWaveform; preserve focus trapping, ownership guards and preview cleanup.

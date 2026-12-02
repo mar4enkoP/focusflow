@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId, watch } from 'vue'
+import SettingsSurface from './SettingsSurface.vue'
+import AppIcon from './AppIcon.vue'
 import AudioFragmentEditor from './AudioFragmentEditor.vue'
 import NotificationBell from './NotificationBell.vue'
 import { t } from '@/i18n'
@@ -132,12 +134,7 @@ function importAudio(event: Event) {
             </div>
           </div>
           <div class="import-region">
-            <div
-              class="import-prompt"
-              :class="{ collapsed: editing }"
-              :inert="!!editing"
-              :aria-hidden="editing ? true : undefined"
-            >
+            <div class="import-prompt">
               <div class="import-prompt-inner">
                 <div class="sound-tools">
                   <button
@@ -147,28 +144,30 @@ function importAudio(event: Event) {
                     :disabled="!access.canEdit || notifications.busy"
                     @click="input?.click()"
                   >
-                    {{ t(notifications.busy ? 'Saving sound…' : 'Import sound') }}
+                    <AppIcon name="up" />{{
+                      t(notifications.busy ? 'Saving sound…' : 'Import sound')
+                    }}
                   </button>
                   <span class="format-hint">{{ t('Browser-supported audio · up to 10 MB') }}</span>
                 </div>
               </div>
             </div>
-            <Transition
-              name="fragment-reveal"
-              @after-enter="(element) => element.querySelector('button')?.focus()"
-              @before-leave="(element) => element.setAttribute('inert', '')"
+            <SettingsSurface
+              fit
+              spacious
+              v-if="editing"
+              v-slot="{ close }"
+              :busy="notifications.busy"
+              :title="t('Import sound')"
+              @close="closeEditor"
             >
-              <div v-if="editing" class="fragment-reveal">
-                <div class="fragment-reveal-inner">
-                  <AudioFragmentEditor
-                    :key="editRevision"
-                    class="inline-editor"
-                    :file="editing"
-                    @close="closeEditor"
-                  />
-                </div>
-              </div>
-            </Transition>
+              <AudioFragmentEditor
+                :key="editRevision"
+                class="inline-editor"
+                :file="editing"
+                @close="close"
+            /></SettingsSurface>
+
             <input ref="input" class="file-input" type="file" @change="importAudio" />
           </div>
           <div class="volume">
@@ -431,7 +430,7 @@ button {
 }
 .import {
   font-size: 11px;
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--glass-fill);
   border-color: var(--glass-edge);
   box-shadow: var(--glass-highlight);

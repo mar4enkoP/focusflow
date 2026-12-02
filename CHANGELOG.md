@@ -1,9 +1,38 @@
 # Changelog
 
-## v1.3.0 — Notification Sounds (release preparation)
+## v1.4.0 — Music & Atmosphere (release candidate)
 
-Implemented locally; not yet published. Final verification of the release revision
-is pending. [English release draft](docs/release/v1.3.0.md).
+Feature Freeze; no release date or publication is claimed.
+
+### Added
+
+- Independent owner-only background music during active Focus Mode, including
+  overtime, with pause/resume, previous/next, shuffle, repeat and volume.
+- Two original synthesized musical loops (Stillwater, Soft Orbit) and two built-in
+  atmosphere textures (Rainfall, Ocean). No third-party recordings or streaming services.
+- Separate Music/Atmosphere settings and an expandable glass focus player.
+- Local music import (20 tracks, 30 MB each), ID3v2.3/2.4 metadata, editable title,
+  artist and cover, and a two-step waveform fragment editor.
+- EN/DE/RU strings, keyboard controls, reduced-motion handling and responsive layouts.
+
+### Changed and fixed
+
+- Audio import/editing and backup/reset confirmations occupy the Settings interior.
+  Shared waveform handles support pointer/keyboard editing; times display whole seconds.
+- Stable editor headings, animated step indicators and adaptive sound-editor sizing.
+- IndexedDB music bytes avoid WebKit file-backed Blob serialization failures.
+- Automatic music waits for ownership-time library hydration; missing preferences
+  reset shuffle/repeat defaults instead of inheriting stale tab state.
+- Removed the unused starter counter store and added Open Graph text metadata.
+- Updated compatible development dependencies for security fixes (see RELIABILITY.md).
+
+Music settings/imports remain separate from workspace JSON backup/reset.
+Notification audio and deadlines remain independent. Browser autoplay, suspension,
+codecs, memory and storage limits apply. See [release notes](docs/release/v1.4.0.md).
+
+## v1.3.0 — Notification Sounds
+
+The local release history contains the v1.3.0 tag. The following records that release scope. [English release draft](docs/release/v1.3.0.md).
 
 ### Added
 

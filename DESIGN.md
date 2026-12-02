@@ -19,8 +19,12 @@ surface; it does not fade/remount the application. Sidebar labels wrap readably.
 Classic/Horizon cards sit side by side. Whole-card selection uses subtle contour
 lighting and an applying spinner followed by applied status. Scene and card motion
 share timing. Language/data controls use compact glass rows. Notifications provides compact
-Chime/Alarm controls, a mute bell, previews, volume and an inline waveform import
-editor. The focus dock includes a mute/stop control. Music remains a placeholder.
+Chime/Alarm controls, a mute bell, previews, volume and a full-panel waveform import
+editor. Music has separate Music/Atmosphere libraries, previews, volume and a two-step
+full-panel import editor. Waveform boundaries support pointer and keyboard controls.
+The focus dock combines task progress, the notification bell and a music icon on
+one glass surface. Its inline player expands upward with a grid-row transition;
+collapsing it preserves playback. Reduced motion removes decorative transitions.
 
 These patterns supersede older references below to separate music/appearance
 buttons beside the task dock. The remaining layout guidance records design targets,
