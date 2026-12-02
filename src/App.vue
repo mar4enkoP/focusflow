@@ -778,7 +778,6 @@ footer {
   left: 0;
   right: 0;
   padding: 0 24px;
-  transition: opacity var(--screen-leave) ease;
   display: flex;
   align-items: center;
   flex-direction: column;
@@ -811,11 +810,16 @@ footer {
     padding-inline: 16px;
   }
 }
-footer.workspace-hidden {
+// Fade the glass surface itself, never its ancestor: ancestor opacity creates
+// a temporary backdrop root that cuts the player off from the scene lighting.
+footer > :not(.focus-dock-group) {
+  transition: opacity var(--screen-leave) ease;
+}
+footer.workspace-hidden > * {
   opacity: 0;
 }
 .focus-dock-group {
-  width: min(492px, calc(100vw - 32px));
+  width: min(var(--focus-dock-width, 492px), calc(100vw - 32px));
 }
 @media (prefers-reduced-motion: no-preference) {
   .focus-dock-group {
@@ -841,6 +845,10 @@ footer.workspace-hidden {
   border: 0;
   background: transparent;
   box-shadow: none;
+  // The enclosing control bar owns the glass surface. A second blur here
+  // samples it again and leaves a dark capsule around the task/progress area.
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   > svg {
     flex-shrink: 0;
     width: 20px;

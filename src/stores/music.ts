@@ -2,6 +2,7 @@ import { computed, onScopeDispose, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { createMusicAudio, musicPresets } from '@/audio/musicAudio'
 import { musicFiles, validMusicFile, type MusicFile } from '@/audio/musicLibrary'
+import { musicMetadata } from '@/audio/musicMetadata'
 import { decodeSource } from '@/audio/audioFragment'
 import { useWorkspaceAccessStore } from './workspaceAccess'
 import { useTimerStore } from './timer'
@@ -10,6 +11,9 @@ export const MUSIC_KEY = 'focusflow.music.v1'
 export const useMusicStore = defineStore('music', () => {
   const access = useWorkspaceAccessStore()
   const timer = useTimerStore()
+  const shuffle = ref(false)
+  const repeat = ref(true)
+  const category = ref<'music' | 'atmosphere'>('music')
   const enabled = ref(false)
   const selected = ref<string>(musicPresets[0])
   const volume = ref(0.35)
@@ -20,7 +24,22 @@ export const useMusicStore = defineStore('music', () => {
   const notice = ref('')
   const busy = ref(false)
   const paused = ref(false)
-  const tracks = computed(() => [...musicPresets.map((id) => ({ id, name: id })), ...files.value])
+  const tracks = computed(() => [
+    ...musicPresets.map((id) => ({
+      id,
+      name: id,
+      artist: 'FocusFlow',
+      duration: 16,
+      category: (['Rainfall', 'Ocean'].includes(id) ? 'atmosphere' : 'music') as
+        'music' | 'atmosphere',
+      artwork: undefined as Blob | undefined,
+    })),
+    ...files.value,
+  ])
+  const currentTrack = computed(() => tracks.value.find((track) => track.id === selected.value))
+  const visibleTracks = computed(() =>
+    tracks.value.filter((track) => (track.category ?? 'music') === category.value),
+  )
   const title = computed(
     () => tracks.value.find((track) => track.id === selected.value)?.name ?? selected.value,
   )
@@ -43,14 +62,26 @@ export const useMusicStore = defineStore('music', () => {
     playing.value = false
     previewing.value = ''
   }
-  async function play(id: string, preview = false) {
+  async function play(id: string, preview = false, draft?: Blob) {
     stop(preview || id !== selected.value)
     const ticket = epoch
     previewing.value = preview ? id : ''
     try {
       const file = files.value.find((item) => item.id === id)
-      if (!musicPresets.some((preset) => preset === id) && !file) throw new Error('Missing audio')
-      const started = await audio.play(id, file?.blob, volume.value)
+      if (!draft && !musicPresets.some((preset) => preset === id) && !file)
+        throw new Error('Missing audio')
+      const started = await audio.play(
+        id,
+        draft ?? file?.blob,
+        volume.value,
+        preview || repeat.value,
+        () => {
+          if (preview) {
+            stop(true)
+            reconcile()
+          } else if (active.value && enabled.value) step(1)
+        },
+      )
       if (ticket !== epoch || !access.canEdit) return
       playing.value = started
       previewing.value = preview ? id : ''
@@ -76,7 +107,13 @@ export const useMusicStore = defineStore('music', () => {
     try {
       localStorage.setItem(
         MUSIC_KEY,
-        JSON.stringify({ enabled: enabled.value, selected: selected.value, volume: volume.value }),
+        JSON.stringify({
+          enabled: enabled.value,
+          selected: selected.value,
+          volume: volume.value,
+          shuffle: shuffle.value,
+          repeat: repeat.value,
+        }),
       )
     } catch {
       notice.value = 'Music preferences could not be saved.'
@@ -104,7 +141,13 @@ export const useMusicStore = defineStore('music', () => {
     reconcile()
   }
   function step(direction: number) {
-    const list = tracks.value
+    const kind = currentTrack.value?.category ?? 'music'
+    const list = tracks.value.filter((track) => (track.category ?? 'music') === kind)
+    if (shuffle.value && list.length > 1) {
+      const candidates = list.filter((track) => track.id !== selected.value)
+      select(candidates[Math.floor(Math.random() * candidates.length)]!.id)
+      return
+    }
     select(
       list[
         (list.findIndex((track) => track.id === selected.value) + direction + list.length) %
@@ -153,6 +196,8 @@ export const useMusicStore = defineStore('music', () => {
         enabled.value = value.enabled
         selected.value = value.selected
         volume.value = value.volume
+        shuffle.value = value.shuffle === true
+        repeat.value = value.repeat !== false
       }
       const loaded = await musicFiles('list')
       if (ticket !== libraryEpoch || !access.canEdit) return
@@ -164,7 +209,10 @@ export const useMusicStore = defineStore('music', () => {
     }
     if (ticket === libraryEpoch) reconcile()
   }
-  async function importFile(file: File) {
+  async function importFile(
+    file: File,
+    details?: { name: string; artist: string; artwork?: Blob; category: 'music' | 'atmosphere' },
+  ) {
     if (!access.canEdit || busy.value) return
     if (!validMusicFile(file) || files.value.length >= 20) {
       notice.value = 'Choose playable audio up to 30 MB. Maximum 20 tracks.'
@@ -179,6 +227,9 @@ export const useMusicStore = defineStore('music', () => {
       const entry = {
         id: 'music:' + crypto.randomUUID(),
         name: file.name,
+        ...(await musicMetadata(file).catch(() => ({}))),
+        category: category.value,
+        ...details,
         blob: file,
         duration: buffer.duration,
       }
@@ -186,9 +237,48 @@ export const useMusicStore = defineStore('music', () => {
       if (allowed()) {
         files.value = loaded
         select(entry.id)
+        return true
       }
     } catch {
       notice.value = 'Could not import music. Check the format, size and local storage.'
+    } finally {
+      busy.value = false
+    }
+  }
+  function toggleShuffle() {
+    if (!access.canEdit) return
+    shuffle.value = !shuffle.value
+    save()
+  }
+  function toggleRepeat() {
+    if (!access.canEdit) return
+    repeat.value = !repeat.value
+    audio.repeat?.(repeat.value)
+    save()
+  }
+  async function updateMetadata(id: string, name: string, artist: string, artwork?: Blob) {
+    const file = files.value.find((item) => item.id === id)
+    if (!file || !access.canEdit || busy.value || !name.trim()) return
+    busy.value = true
+    const generation = access.generation
+    const allowed = () => !closed && access.canEdit && access.generation === generation
+    try {
+      const loaded = await musicFiles(
+        'put',
+        {
+          ...file,
+          name: name.trim().slice(0, 200),
+          artist: artist.trim().slice(0, 200),
+          artwork: artwork ?? file.artwork,
+        },
+        allowed,
+      )
+      if (allowed()) {
+        files.value = loaded
+        return true
+      }
+    } catch {
+      notice.value = 'Music library is unavailable.'
     } finally {
       busy.value = false
     }
@@ -241,6 +331,18 @@ export const useMusicStore = defineStore('music', () => {
     document.removeEventListener('visibilitychange', visibility)
   })
   return {
+    shuffle,
+    repeat,
+    category,
+    visibleTracks,
+    currentTrack,
+    toggleShuffle,
+    toggleRepeat,
+    updateMetadata,
+    previewDraft: (blob: Blob) => {
+      if (access.canEdit) return play('draft', true, blob)
+    },
+    position: () => audio.position(),
     enabled,
     selected,
     volume,

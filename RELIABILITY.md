@@ -233,7 +233,9 @@ their existing independent player and scheduler, without ducking or muting music
 
 Two original 16-second synthesized musical loops and a synthesized rain texture
 require no licensed recordings or network access. Imported tracks loop in full;
-there is no shuffle or streaming integration. Music Settings previews last at most
+shuffle selects another track within the current category; repeat keeps the current
+track looping. With repeat disabled, natural completion advances to the next track.
+There is no streaming integration. Music Settings previews last at most
 15 seconds and stop on dismissal or document hiding. Tokens invalidate pending
 resume/decode work, preventing dismissed previews or old owners from starting sound.
 Audio resumes on user interaction, with a bounded 1.5-second attempt; failures and
@@ -263,3 +265,12 @@ changed source/test files passed. The two new browser scenarios include a real
 PCM audio import/preview, reload persistence, deletion, focus player controls and
 390 px layout. Mobile screenshots were inspected. These are automated playback
 and UI checks, not a claim of manual listening or real Safari background testing.
+
+Music library refinements: Music and Atmosphere are separate categories (including
+Rainfall and Ocean synthesis). Imported files retain their category. ID3v2.3/2.4
+TIT2/TPE1/APIC metadata is read within a 2 MiB bound; unsupported/compressed tags
+are ignored, with filename fallback. Other metadata containers are not parsed.
+Users can edit the title/artist and upload a JPEG, PNG or WebP cover up to 2 MB
+and 8 million pixels. Artwork is stored locally as bytes and rendered on canvas,
+without changing CSP. Missing artist/cover fields are not replaced with placeholders.
+Preset artwork is an original vector illustration, credited to FocusFlow.

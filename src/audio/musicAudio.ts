@@ -1,5 +1,5 @@
 // Original procedural compositions. No third-party recordings or network resources.
-export const musicPresets = ['Stillwater', 'Soft Orbit', 'Rainfall'] as const
+export const musicPresets = ['Stillwater', 'Soft Orbit', 'Rainfall', 'Ocean'] as const
 export function musicBuffer(context: AudioContext, name: string) {
   const rate = 22050
   const duration = 16
@@ -10,9 +10,12 @@ export function musicBuffer(context: AudioContext, name: string) {
     for (let i = 0; i < data.length; i++) {
       const time = i / rate
       const edge = Math.min(1, time / 0.1, (duration - time) / 0.1)
-      if (name === 'Rainfall') {
+      if (name === 'Rainfall' || name === 'Ocean') {
         noise = 0.96 * noise + 0.04 * (Math.random() * 2 - 1)
-        data[i] = noise * 0.65 * edge
+        data[i] =
+          noise *
+          (name === 'Ocean' ? 0.35 + 0.3 * Math.sin((time * Math.PI) / 4) ** 2 : 0.65) *
+          edge
       } else {
         const notes =
           name === 'Soft Orbit' ? [220, 261.63, 329.63, 392] : [130.81, 196, 261.63, 329.63]
@@ -47,7 +50,13 @@ export function createMusicAudio(onSuspended: () => void = () => {}) {
       current = undefined
     }
   }
-  async function play(id: string, blob: Blob | undefined, volume: number) {
+  async function play(
+    id: string,
+    blob: Blob | undefined,
+    volume: number,
+    loop = true,
+    ended: () => void = () => {},
+  ) {
     stop()
     const ticket = generation
     context ??= new AudioContext()
@@ -83,12 +92,23 @@ export function createMusicAudio(onSuspended: () => void = () => {}) {
     current = buffer
     source = context.createBufferSource()
     source.buffer = buffer
-    source.loop = true
+    source.loop = loop
+    source.onended = () => {
+      if (ticket === generation) {
+        source?.disconnect()
+        source = undefined
+        offset = 0
+        ended()
+      }
+    }
     source.connect(gain)
     gain.gain.setValueAtTime(volume, context.currentTime)
     source.start(0, offset)
     started = context.currentTime
     return true
+  }
+  function repeat(value: boolean) {
+    if (source) source.loop = value
   }
   function volume(value: number) {
     if (gain && context) gain.gain.setTargetAtTime(value, context.currentTime, 0.04)
@@ -99,5 +119,14 @@ export function createMusicAudio(onSuspended: () => void = () => {}) {
     void context?.close().catch(() => {})
     context = undefined
   }
-  return { play, stop, volume, dispose }
+  function position() {
+    const duration = current?.duration ?? 0
+    return {
+      duration,
+      elapsed: duration
+        ? (offset + (source && context ? context.currentTime - started : 0)) % duration
+        : 0,
+    }
+  }
+  return { play, stop, volume, repeat, dispose, position }
 }

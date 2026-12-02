@@ -47,7 +47,13 @@ describe('background music isolation and lifecycle', () => {
     music.setEnabled(true)
     expect(mocks.play).not.toHaveBeenCalled()
     music.focused = true
-    expect(mocks.play).toHaveBeenCalledWith('Stillwater', undefined, 0.35)
+    expect(mocks.play).toHaveBeenCalledWith(
+      'Stillwater',
+      undefined,
+      0.35,
+      true,
+      expect.any(Function),
+    )
     expect(JSON.parse(localStorage.getItem(MUSIC_KEY)!).enabled).toBe(true)
     music.focused = false
     expect(music.playing).toBe(false)
@@ -76,10 +82,10 @@ describe('background music isolation and lifecycle', () => {
   it('restores preferences and wraps track navigation', async () => {
     localStorage.setItem(
       MUSIC_KEY,
-      JSON.stringify({ enabled: true, selected: 'Rainfall', volume: 0.2 }),
+      JSON.stringify({ enabled: true, selected: 'Soft Orbit', volume: 0.2 }),
     )
     const { music } = await setup()
-    expect(music.selected).toBe('Rainfall')
+    expect(music.selected).toBe('Soft Orbit')
     expect(music.volume).toBe(0.2)
     music.step(1)
     expect(music.selected).toBe('Stillwater')
@@ -141,4 +147,19 @@ it('bounds previews and allows retry after autoplay rejection', async () => {
   } finally {
     vi.useRealTimers()
   }
+})
+
+it('separates atmosphere and persists repeat/shuffle without changing timer', async () => {
+  const { music } = await setup()
+  music.category = 'atmosphere'
+  expect(music.visibleTracks.map((track) => track.id)).toEqual(['Rainfall'])
+  music.category = 'music'
+  music.toggleShuffle()
+  music.toggleRepeat()
+  music.step(1)
+  expect(music.selected).toBe('Soft Orbit')
+  const saved = JSON.parse(localStorage.getItem(MUSIC_KEY)!)
+  expect(saved.shuffle).toBe(true)
+  expect(saved.repeat).toBe(false)
+  expect(mocks.timer.state).toBe('running')
 })

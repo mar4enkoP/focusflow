@@ -9,7 +9,7 @@ test('music preferences persist and focus player expands without changing timer'
   await addTask(page, 'Music session')
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await page.getByRole('button', { name: 'Music', exact: true }).click()
-  await page.getByRole('button', { name: 'Rainfall', exact: true }).click()
+  await page.getByRole('button', { name: 'Soft Orbit', exact: true }).click()
   await page.getByRole('button', { name: 'Enable music', exact: true }).click()
   await page.getByRole('slider', { name: 'Volume' }).fill('25')
   await page.keyboard.press('Escape')
@@ -17,8 +17,9 @@ test('music preferences persist and focus player expands without changing timer'
   await page.getByRole('button', { name: 'Start or resume timer' }).click()
   const toggle = page.getByRole('button', { name: 'Music player', exact: true })
   await toggle.click()
-  await expect(page.getByRole('button', { name: 'Disable music' })).toBeVisible()
-  await expect(page.locator('.track-heading')).toContainText('Rainfall')
+  await expect(page.getByRole('button', { name: 'Disable music' })).toHaveCount(0)
+  await expect(page.getByRole('progressbar', { name: 'Track progress' })).toBeVisible()
+  await expect(page.locator('.track-heading')).toContainText('Soft Orbit')
   await expect(page.getByRole('slider', { name: 'Volume' })).toHaveValue('25')
   await page.getByRole('button', { name: 'Next track' }).click()
   await expect(page.locator('.track-heading')).toContainText('Stillwater')
@@ -65,8 +66,20 @@ test('custom music survives reload and can be removed on a narrow screen', async
   for (let i = 0; i < rate; i++)
     bytes.writeInt16LE(Math.round(Math.sin((i * 2 * Math.PI * 220) / rate) * 1000), 44 + i * 2)
   await page
-    .locator('.music-settings input[type=file]')
+    .locator('.music-settings input[type=file]:not([accept])')
     .setInputFiles({ name: 'Local study.wav', mimeType: 'audio/wav', buffer: bytes })
+  await expect(page.getByRole('textbox', { name: 'Track title' })).toHaveValue('Local study.wav')
+  await expect(page.getByRole('button', { name: 'Local study.wav', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Cancel', exact: true }).last().click()
+  await expect(page.getByRole('textbox', { name: 'Track title' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Local study.wav', exact: true })).toHaveCount(0)
+  await page
+    .locator('.music-settings input[type=file]:not([accept])')
+    .setInputFiles({ name: 'Local study.wav', mimeType: 'audio/wav', buffer: bytes })
+  await page.getByRole('textbox', { name: 'Artist', exact: true }).fill('Local artist')
+  await page.getByRole('button', { name: 'Choose fragment', exact: true }).click()
+  await page.getByRole('spinbutton', { name: 'Fragment end', exact: true }).fill('0.5')
+  await page.getByRole('button', { name: 'Save import', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Local study.wav', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -84,6 +97,14 @@ test('custom music survives reload and can be removed on a narrow screen', async
     'aria-pressed',
     'true',
   )
+  await expect(page.getByRole('textbox', { name: 'Track title' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Edit track: Local study.wav' }).click()
+  await expect(page.getByRole('textbox', { name: 'Artist', exact: true })).toHaveValue(
+    'Local artist',
+  )
+  await page.getByRole('textbox', { name: 'Artist', exact: true }).fill('Edited artist')
+  await page.getByRole('button', { name: 'Save track details' }).click()
+  await expect(page.getByRole('textbox', { name: 'Track title' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Delete track: Local study.wav' }).click()
   await expect(page.getByRole('button', { name: 'Local study.wav', exact: true })).toHaveCount(0)
   await page.keyboard.press('Escape')

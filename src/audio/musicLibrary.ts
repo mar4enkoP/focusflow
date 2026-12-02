@@ -1,4 +1,7 @@
 export interface MusicFile {
+  artist?: string
+  artwork?: Blob
+  category?: 'music' | 'atmosphere'
   id: string
   name: string
   blob: Blob
@@ -31,7 +34,11 @@ export async function musicFiles(
   // during IndexedDB serialization after the file picker has been cleared.
   const stored =
     action === 'put' && typeof value === 'object'
-      ? { ...value, blob: await value.blob.arrayBuffer() }
+      ? {
+          ...value,
+          blob: await value.blob.arrayBuffer(),
+          artwork: value.artwork ? await value.artwork.arrayBuffer() : undefined,
+        }
       : value
   return new Promise((resolve, reject) => {
     const request = indexedDB.open('focusflow-music', 1)
@@ -59,9 +66,14 @@ export async function musicFiles(
             if (!allowed()) tx.abort()
             else
               result = (
-                all.result as (Omit<MusicFile, 'blob'> & { blob: Blob | ArrayBuffer })[]
+                all.result as (Omit<MusicFile, 'blob' | 'artwork'> & {
+                  blob: Blob | ArrayBuffer
+                  artwork?: Blob | ArrayBuffer
+                })[]
               ).map((item) => ({
                 ...item,
+                artwork:
+                  item.artwork instanceof ArrayBuffer ? new Blob([item.artwork]) : item.artwork,
                 blob: item.blob instanceof Blob ? item.blob : new Blob([item.blob]),
               }))
           }
@@ -69,12 +81,19 @@ export async function musicFiles(
         if (action === 'put') {
           const count = store.count()
           count.onsuccess = () => {
-            if (count.result >= 20 || !allowed()) {
+            if (!allowed()) {
               tx.abort()
               return
             }
-            store.put(stored)
-            readAll()
+            const existing = store.get((value as MusicFile).id)
+            existing.onsuccess = () => {
+              if (!allowed() || (count.result >= 20 && !existing.result)) {
+                tx.abort()
+                return
+              }
+              store.put(stored)
+              readAll()
+            }
           }
         } else {
           if (action === 'delete') store.delete(value as string)

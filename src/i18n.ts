@@ -20,6 +20,22 @@ export function setLanguage(value: Language) {
   }
 }
 const ru: Record<string, string> = {
+  'Edit track': 'Редактировать трек',
+  'Track details': 'Данные трека',
+  'Choose cover image': 'Выбрать обложку',
+  'Choose fragment': 'Выбрать фрагмент',
+  'Save import': 'Сохранить импорт',
+  'Keep the full track or choose a fragment.': 'Оставьте трек целиком или выберите фрагмент.',
+  'Track progress': 'Прогресс композиции',
+  Atmosphere: 'Атмосфера',
+  Ocean: 'Океан',
+  Shuffle: 'Перемешать',
+  'Repeat track': 'Повтор трека',
+  Artist: 'Исполнитель',
+  'Track title': 'Название трека',
+  'Cover image': 'Обложка',
+  'Save track details': 'Сохранить данные',
+  'Choose a PNG, JPEG or WebP image up to 2 MB.': 'Выберите PNG, JPEG или WebP до 2 МБ.',
   Stillwater: 'Тихая вода',
   'Soft Orbit': 'Мягкая орбита',
   Rainfall: 'Дождь',
