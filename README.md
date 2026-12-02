@@ -7,11 +7,11 @@ understanding where your time goes. Built with Vue 3 and TypeScript, with
 glass surfaces and animated lighting that follows your workflow.
 
 **[Try the live demo →](https://focusflow-three-silk.vercel.app/)** ·
-[Watch onboarding](docs/media/onboarding.webm) · [Release changes](CHANGELOG.md)
+[Release changes](CHANGELOG.md)
 
 [![CI](https://github.com/mar4enkoP/focusflow/actions/workflows/ci.yml/badge.svg)](https://github.com/mar4enkoP/focusflow/actions/workflows/ci.yml)
 
-![Historical v1.1.0 task workspace with Classic lighting](docs/media/tasks.png)
+![FocusFlow v1.4.0 task workspace](docs/media/v1.4-tasks.png)
 
 ## From a thought to focused work
 
@@ -19,13 +19,12 @@ Start with a task title. Add an estimate, category, and priority, then open the
 focus timer when you are ready. Your workspace stays in your browser, with no
 account or backend required.
 
-| Focus on one thing                              | Make the space yours                                  |
-| ----------------------------------------------- | ----------------------------------------------------- |
-| ![Historical focus timer](docs/media/focus.png) | ![Historical theme settings](docs/media/settings.png) |
+| Focus on one thing                                | Make the space yours                                    |
+| ------------------------------------------------- | ------------------------------------------------------- |
+| ![Current focus timer](docs/media/v1.4-focus.png) | ![Current theme settings](docs/media/v1.4-settings.png) |
 
-Screenshots and the [short onboarding recording](docs/media/onboarding.webm) show
-a historical v1.1.0 candidate with sample data, not the current v1.3.0 interface. The hosted demo may follow a different
-commit. [Capture details](docs/media/README.md).
+Screenshots show the current local v1.4.0 release candidate with sample tasks.
+The hosted demo may follow a different commit. [Capture details](docs/media/README.md).
 
 ## What you can do
 
@@ -54,17 +53,31 @@ commit. [Capture details](docs/media/README.md).
   preview it, and optionally normalize its volume. Saved fragments include an end
   fade and stay locally in IndexedDB.
 
-- **Set the atmosphere** — two original synthesized music loops and a rain texture,
+- **Set the atmosphere** — two original synthesized music loops and rain/ocean textures,
   with independent volume, 15-second previews and your own imported tracks. Music
   follows active Focus Mode (including overtime), pauses with the focus session,
   and stops when leaving Focus Mode. Expand the unified glass focus dock to switch
-  tracks, play/pause, adjust volume or disable music; collapsing it keeps music playing.
+  tracks, play/pause, shuffle, repeat and adjust volume; collapsing it keeps music playing.
 
-Music & Atmosphere is implemented locally for v1.4.0; publication is not claimed.
+v1.4.0 — Music & Atmosphere is in Feature Freeze and release preparation; publication is not claimed.
+Music and Atmosphere have separate libraries; Atmosphere offers built-in sounds only.
+Music import uses a two-step editor for title, artist, cover and waveform trimming.
+ID3v2.3/2.4 metadata is supported; other containers fall back to the filename.
+Sound/music editors and destructive confirmations replace the Settings interior.
 Imported music is stored separately from notification sounds (up to 20 files,
 30 MB per source, browser-decodable formats and a 128 MiB post-decode buffer guard).
 Music preferences and binary files are not included in workspace JSON backups or
 cleared by workspace reset; delete tracks in Music or clear site data.
+
+## Music & Atmosphere
+
+![Current expanded FocusFlow music player](docs/media/v1.4-player.png)
+
+| Music library                                | Notification sounds                                         |
+| -------------------------------------------- | ----------------------------------------------------------- |
+| ![Music settings](docs/media/v1.4-music.png) | ![Notification settings](docs/media/v1.4-notifications.png) |
+
+Actual Chromium captures of the local v1.4.0 build, 1440×900. No composited or invented interface elements.
 
 ## Built with
 
@@ -149,10 +162,10 @@ accessibility audit. [Reliability details](RELIABILITY.md).
 - Close or reload older tabs when upgrading so every tab uses the ownership protocol.
 
 v1.2.0 — Localization & Settings was published on 2026-11-30.
-v1.3.0 — Notification Sounds is prepared locally for publication; final release-revision
-verification is pending. v1.4.0 — Music & Atmosphere is now implemented locally.
-See the [English release draft](docs/release/v1.3.0.md) and
-[verification evidence and limitations](RELIABILITY.md#v130-verification-status). [Development roadmap](ROADMAP.md).
+The local release history includes the v1.3.0 tag. v1.4.0 is a release candidate,
+not a published release. See the [English release notes](docs/release/v1.4.0.md),
+[current verification](RELIABILITY.md#v140-release-verification) and
+[Feature Freeze roadmap](ROADMAP.md).
 
 ## License and reuse
 

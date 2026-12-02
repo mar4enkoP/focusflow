@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useMusicStore } from '@/stores/music'
 import { useWorkspaceAccessStore } from '@/stores/workspaceAccess'
 import { decodeSource, fragment, wav, waveform } from '@/audio/audioFragment'
@@ -8,6 +8,7 @@ import { validMusicFile } from '@/audio/musicLibrary'
 import { t } from '@/i18n'
 import MusicArtwork from './MusicArtwork.vue'
 import AppIcon from './AppIcon.vue'
+import AudioWaveform from './AudioWaveform.vue'
 const props = defineProps<{ file?: File; trackId?: string; category: 'music' | 'atmosphere' }>()
 const emit = defineEmits<{ close: [] }>()
 const music = useMusicStore()
@@ -29,11 +30,15 @@ const generation = access.generation
 let alive = true
 let imageRevision = 0
 const allowed = () => alive && access.canEdit && access.generation === generation
-const path = computed(() =>
-  peaks.value
-    .map((peak, i) => `M${i * 3 + 1} ${32 - peak * 26}v${Math.max(1, peak * 52)}`)
-    .join(' '),
-)
+function change(edge: 'start' | 'end', value: number) {
+  if (!allowed() || music.busy || !source.value || !Number.isFinite(value)) return
+  const minimum = Math.min(0.01, source.value.duration)
+  if (edge === 'start') start.value = Math.max(0, Math.min(value, end.value - minimum))
+  else end.value = Math.min(source.value.duration, Math.max(start.value + minimum, value))
+}
+function numberInput(edge: 'start' | 'end', event: Event) {
+  change(edge, (event.target as HTMLInputElement).valueAsNumber)
+}
 onMounted(async () => {
   titleInput.value?.focus()
   if (!props.file) return
@@ -158,9 +163,11 @@ async function save() {
     @keydown.esc.stop="!music.busy && emit('close')"
   >
     <header>
-      <span>{{ t(step === 1 ? 'Track details' : 'Audio fragment') }}</span
-      ><span v-if="file" class="step">{{ step }} / 2</span
-      ><button
+      <div>
+        <span class="eyebrow">{{ t(file ? 'Import music' : 'Edit track') }}</span>
+        <h2>{{ name || t('Track details') }}</h2>
+      </div>
+      <button
         type="button"
         class="icon"
         :aria-label="t('Cancel')"
@@ -170,259 +177,302 @@ async function save() {
         <AppIcon name="close" />
       </button>
     </header>
-    <Transition name="editor-step" mode="out-in">
-      <form v-if="step === 1" key="details" @submit.prevent="next">
-        <div class="details">
-          <button
-            type="button"
-            class="cover"
-            :disabled="loading || music.busy"
-            :aria-label="t('Choose cover image')"
-            @click="coverInput?.click()"
-          >
-            <MusicArtwork v-if="artwork" :artwork="artwork" /><AppIcon
-              v-else
-              name="music"
-            /><span>{{ t('Cover image') }}</span>
-          </button>
-          <div class="fields">
-            <label
-              >{{ t('Track title')
-              }}<input
-                ref="titleInput"
-                v-model="name"
-                maxlength="200"
-                required
-                :disabled="loading || music.busy" /></label
-            ><label
-              >{{ t('Artist')
-              }}<input v-model="artist" maxlength="200" :disabled="loading || music.busy"
-            /></label>
+    <div
+      v-if="file"
+      class="steps"
+      :class="{ second: step === 2 }"
+      :aria-label="t(step === 1 ? 'Track details' : 'Audio fragment')"
+    >
+      <span :aria-current="step === 1 ? 'step' : undefined">{{ t('Track details') }}</span>
+      <span :aria-current="step === 2 ? 'step' : undefined">{{ t('Audio fragment') }}</span>
+    </div>
+    <div class="step-stage" :class="{ reverse: step === 1 }">
+      <Transition
+        name="editor-step"
+        mode="out-in"
+        @before-leave="(element) => element.setAttribute('inert', '')"
+        @after-enter="
+          (element) =>
+            element.querySelector<HTMLElement>('input:not([type=file]), [role=slider]')?.focus()
+        "
+      >
+        <form v-if="step === 1" key="details" @submit.prevent="next">
+          <div class="details">
+            <button
+              type="button"
+              class="cover"
+              :disabled="loading || music.busy"
+              :aria-label="t('Choose cover image')"
+              @click="coverInput?.click()"
+            >
+              <MusicArtwork v-if="artwork" :artwork="artwork" /><AppIcon
+                v-else
+                name="music"
+              /><span>{{ t('Cover image') }}</span>
+            </button>
+            <div class="fields">
+              <label
+                >{{ t('Track title')
+                }}<input
+                  ref="titleInput"
+                  v-model="name"
+                  maxlength="200"
+                  required
+                  :disabled="loading || music.busy" /></label
+              ><label
+                >{{ t('Artist')
+                }}<input v-model="artist" maxlength="200" :disabled="loading || music.busy"
+              /></label>
+            </div>
           </div>
-        </div>
-        <input
-          ref="coverInput"
-          class="file-input"
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          @change="image"
-        />
-        <footer>
-          <button type="button" :disabled="music.busy" @click="emit('close')">
-            {{ t('Cancel') }}</button
-          ><button :disabled="loading || music.busy || !name.trim()">
-            {{ t(loading ? 'Decoding audio…' : file ? 'Choose fragment' : 'Save track details')
-            }}<AppIcon name="arrow" />
-          </button>
-        </footer>
-      </form>
-      <div v-else key="fragment">
-        <p>{{ t('Keep the full track or choose a fragment.') }}</p>
-        <svg class="waveform" viewBox="0 0 360 64" role="img" :aria-label="t('Audio waveform')">
-          <path :d="path" stroke="currentColor" opacity=".35" />
-          <rect
-            :x="(start / source!.duration) * 360"
-            :width="((end - start) / source!.duration) * 360"
-            height="64"
-            rx="8"
-            fill="currentColor"
-            opacity=".1"
+          <input
+            ref="coverInput"
+            class="file-input"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            @change="image"
           />
-        </svg>
-        <div class="range-fields">
-          <label
-            >{{ t('Fragment start')
-            }}<input
-              v-model.number="start"
-              type="number"
-              min="0"
-              :max="end - 0.01"
-              step="0.01"
-              :disabled="music.busy" /><input
-              v-model.number="start"
-              type="range"
-              min="0"
-              :max="Math.max(0, end - 0.01)"
-              step="0.01"
-              :disabled="music.busy"
-              :aria-label="t('Fragment start')" /></label
-          ><label
-            >{{ t('Fragment end')
-            }}<input
-              v-model.number="end"
-              type="number"
-              :min="start + 0.01"
-              :max="source!.duration"
-              step="0.01"
-              :disabled="music.busy" /><input
-              v-model.number="end"
-              type="range"
-              :min="start + 0.01"
-              :max="source!.duration"
-              step="0.01"
-              :disabled="music.busy"
-              :aria-label="t('Fragment end')"
-          /></label>
-        </div>
-        <footer>
-          <button
+          <footer>
+            <button type="button" :disabled="music.busy" @click="emit('close')">
+              {{ t('Cancel') }}</button
+            ><button :disabled="loading || music.busy || !name.trim()">
+              {{ t(loading ? 'Decoding audio…' : file ? 'Choose fragment' : 'Save track details')
+              }}<AppIcon name="arrow" />
+            </button>
+          </footer>
+        </form>
+        <div v-else key="fragment" class="fragment-step">
+          <p>{{ t('Keep the full track or choose a fragment.') }}</p>
+          <AudioWaveform
+            :peaks="peaks"
+            :duration="source!.duration"
+            :start="start"
+            :end="end"
             :disabled="music.busy"
-            @click="
-              () => {
-                music.endPreview()
-                step = 1
-              }
-            "
-          >
-            {{ t('Back') }}</button
-          ><button :disabled="music.busy || end <= start" @click="preview">
-            {{ t(music.previewing === 'draft' ? 'Stop preview' : 'Preview music') }}</button
-          ><button :disabled="music.busy || end <= start" @click="save">
-            {{ t(music.busy ? 'Importing music…' : 'Save import') }}
-          </button>
-        </footer>
-      </div>
-    </Transition>
+            @change="change"
+          />
+          <div class="range-fields">
+            <label
+              >{{ t('Fragment start')
+              }}<input
+                type="number"
+                min="0"
+                :max="end - 0.01"
+                step="1"
+                :value="Math.round(start)"
+                :disabled="music.busy"
+                @input="numberInput('start', $event)"
+            /></label>
+            <label
+              >{{ t('Fragment end')
+              }}<input
+                type="number"
+                :min="start + 0.01"
+                :max="Math.ceil(source!.duration)"
+                step="1"
+                :value="Math.round(end)"
+                :disabled="music.busy"
+                @input="numberInput('end', $event)"
+            /></label>
+            <div class="duration">
+              <span>{{ t('Fragment length') }}</span
+              ><strong>{{ Math.round(end - start) }} s</strong>
+            </div>
+          </div>
+          <footer>
+            <button
+              :disabled="music.busy"
+              @click="
+                () => {
+                  music.endPreview()
+                  step = 1
+                }
+              "
+            >
+              {{ t('Back') }}</button
+            ><button :disabled="music.busy || end <= start" @click="preview">
+              {{ t(music.previewing === 'draft' ? 'Stop preview' : 'Preview music') }}</button
+            ><button :disabled="music.busy || end <= start" @click="save">
+              {{ t(music.busy ? 'Importing music…' : 'Save import') }}
+            </button>
+          </footer>
+        </div>
+      </Transition>
+    </div>
     <p v-if="error" role="status">{{ t(error) }}</p>
   </section>
 </template>
 <style scoped lang="scss">
+@use '@/assets/audioEditor';
 .editor {
-  padding: 16px;
-  border: 1px solid var(--form-glass-edge);
-  border-radius: 18px;
-  background: var(--form-glass-fill);
-  box-shadow: var(--form-glass-highlight);
-  font-size: 11px;
-}
-header {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
-  font-size: 12px;
-  .step {
-    margin-left: auto;
-    color: var(--muted);
+  flex-direction: column;
+  height: 100%;
+  gap: 24px;
+  min-width: 0;
+}
+header .icon {
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 8px;
+  flex-shrink: 0;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 12px;
+  span {
     font-size: 10px;
+    color: var(--muted);
+    transition: color 360ms ease;
+    &[aria-current] {
+      color: var(--text);
+    }
   }
-  .icon {
-    margin-left: auto;
-    width: 28px;
-    height: 28px;
-    padding: 5px;
-    background: transparent;
-    border: 0;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(
+      to right,
+      #ffffff15 calc(50% - 4px),
+      transparent calc(50% - 4px),
+      transparent calc(50% + 4px),
+      #ffffff15 calc(50% + 4px)
+    );
   }
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(50% - 4px);
+    height: 3px;
+    border-radius: 3px;
+    background: var(--text);
+    box-shadow: 0 0 10px #ffffff20;
+    transition: transform 480ms var(--motion-ease);
+  }
+  &.second::after {
+    transform: translateX(calc(100% + 8px));
+  }
+}
+.step-stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+}
+form,
+.fragment-step {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 .details {
-  display: flex;
+  display: grid;
+  grid-template-columns: 156px minmax(0, 1fr);
+  gap: 28px;
   align-items: center;
-  gap: 16px;
+  margin: auto 0;
 }
 .cover {
   position: relative;
-  flex: 0 0 84px;
-  width: 84px;
-  height: 100px;
+  width: 156px;
+  height: 156px;
   padding: 0;
   overflow: hidden;
-  border-radius: 14px;
-  background: var(--glass-fill);
-  border: 1px solid var(--glass-edge);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 30% 0, #ffffff10, transparent 70%), var(--glass-fill);
   > svg {
-    width: 26px;
-    height: 26px;
-    opacity: 0.5;
+    width: 36px;
+    height: 36px;
+    opacity: 0.6;
   }
   span {
     position: absolute;
     bottom: 0;
     inset-inline: 0;
-    padding: 5px 2px;
-    font-size: 9px;
-    background: #141217b0;
+    padding: 10px 4px;
+    font-size: 10px;
+    background: #16141980;
+    backdrop-filter: blur(12px);
   }
 }
 .fields {
-  flex: 1;
-  min-width: 0;
   display: grid;
-  gap: 12px;
-}
-label {
-  display: grid;
-  gap: 6px;
-  color: var(--muted);
-  font-size: 10px;
-}
-input:not([type='range']) {
-  width: 100%;
+  gap: 20px;
   min-width: 0;
-  box-sizing: border-box;
-  background: #ffffff04;
-  border: 1px solid var(--glass-edge);
-  border-radius: 9px;
-  padding: 8px 10px;
-  color: var(--text);
-  font: inherit;
-  font-size: 12px;
-}
-.file-input {
-  display: none;
-}
-footer {
-  display: flex;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 18px;
-  button {
-    border-radius: 10px;
-    font-size: 10px;
-    background: var(--glass-fill);
-    border-color: var(--glass-edge);
-    svg {
-      width: 14px;
-      height: 14px;
-    }
-  }
-}
-p {
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.6;
-}
-.waveform {
-  display: block;
-  width: 100%;
-  height: 64px;
-  color: var(--text);
-  margin: 14px 0;
 }
 .range-fields {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  input[type='range'] {
-    width: 100%;
-    accent-color: #bdb2b6;
-  }
+  grid-template-columns: 1fr 1fr 0.8fr;
+  gap: 14px;
+  margin-top: 20px;
+}
+.duration strong {
+  display: flex;
+  align-items: center;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 .editor-step-enter-active,
 .editor-step-leave-active {
   transition:
-    opacity 220ms ease,
-    transform 320ms var(--motion-ease);
+    opacity 180ms ease,
+    transform 260ms var(--motion-ease);
 }
-.editor-step-enter-from,
+.editor-step-enter-from {
+  opacity: 0;
+  transform: translateX(18px);
+}
 .editor-step-leave-to {
   opacity: 0;
-  transform: translateY(4px);
+  transform: translateX(-18px);
 }
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
+.reverse {
+  .editor-step-enter-from {
+    transform: translateX(-18px);
+  }
+  .editor-step-leave-to {
+    transform: translateX(18px);
+  }
+}
+@media (max-width: 460px) {
+  .editor {
+    gap: 20px;
+  }
+  .details {
+    grid-template-columns: 100px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .cover {
+    width: 100px;
+    height: 132px;
+    border-radius: 14px;
+  }
+  .fields {
+    gap: 16px;
+  }
+  .range-fields {
+    gap: 8px;
+    grid-template-columns: 1fr 1fr;
+    .duration {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
   }
 }
 </style>

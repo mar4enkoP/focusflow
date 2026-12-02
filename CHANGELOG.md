@@ -1,31 +1,38 @@
 # Changelog
 
-## v1.4.0 — Music & Atmosphere (local implementation)
+## v1.4.0 — Music & Atmosphere (release candidate)
 
-- Independent background music player with original synthesized Stillwater and
-  Soft Orbit loops and Rainfall ambience. No third-party recordings or services.
-- Music Settings with track selection, bounded previews, volume, enable/disable,
-  and local import/removal of browser-decodable tracks (30 MB each, up to 20).
-- Persisted music preferences and a separate IndexedDB library; byte-based storage
-  avoids WebKit file-backed Blob serialization failures.
-- Unified glass focus bar with notification and music controls; expandable inline
-  player with previous/next, play/pause, volume and disable controls. Collapsing the
-  player does not stop music; reduced-motion and narrow-screen layouts are supported.
-- Owner-only playback follows active focus sessions, including overtime. Pause,
-  task completion/switching and leaving Focus Mode stop the source. Notification
-  playback and the background deadline scheduler remain independent.
-- EN/DE/RU localization, lifecycle regression tests and Chromium/WebKit workflows
-  covering preferences, imported audio persistence/removal and mobile controls.
+Feature Freeze; no release date or publication is claimed.
 
-Music imports/preferences are separate from workspace JSON backup/reset. Browser
-codec, autoplay, memory and storage limitations apply; real-device listening and
-Safari background behavior still need manual verification. Publication and a
-package-version bump are not included in this implementation.
+### Added
 
-## v1.3.0 — Notification Sounds (release preparation)
+- Independent owner-only background music during active Focus Mode, including
+  overtime, with pause/resume, previous/next, shuffle, repeat and volume.
+- Two original synthesized musical loops (Stillwater, Soft Orbit) and two built-in
+  atmosphere textures (Rainfall, Ocean). No third-party recordings or streaming services.
+- Separate Music/Atmosphere settings and an expandable glass focus player.
+- Local music import (20 tracks, 30 MB each), ID3v2.3/2.4 metadata, editable title,
+  artist and cover, and a two-step waveform fragment editor.
+- EN/DE/RU strings, keyboard controls, reduced-motion handling and responsive layouts.
 
-Implemented locally; not yet published. Final verification of the release revision
-is pending. [English release draft](docs/release/v1.3.0.md).
+### Changed and fixed
+
+- Audio import/editing and backup/reset confirmations occupy the Settings interior.
+  Shared waveform handles support pointer/keyboard editing; times display whole seconds.
+- Stable editor headings, animated step indicators and adaptive sound-editor sizing.
+- IndexedDB music bytes avoid WebKit file-backed Blob serialization failures.
+- Automatic music waits for ownership-time library hydration; missing preferences
+  reset shuffle/repeat defaults instead of inheriting stale tab state.
+- Removed the unused starter counter store and added Open Graph text metadata.
+- Updated compatible development dependencies for security fixes (see RELIABILITY.md).
+
+Music settings/imports remain separate from workspace JSON backup/reset.
+Notification audio and deadlines remain independent. Browser autoplay, suspension,
+codecs, memory and storage limits apply. See [release notes](docs/release/v1.4.0.md).
+
+## v1.3.0 — Notification Sounds
+
+The local release history contains the v1.3.0 tag. The following records that release scope. [English release draft](docs/release/v1.3.0.md).
 
 ### Added
 

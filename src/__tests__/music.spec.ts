@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { nextTick, reactive } from 'vue'
+import { musicFiles } from '@/audio/musicLibrary'
 import { useMusicStore, MUSIC_KEY } from '@/stores/music'
 import { useWorkspaceAccessStore } from '@/stores/workspaceAccess'
 const mocks = vi.hoisted(() => ({
@@ -162,4 +163,34 @@ it('separates atmosphere and persists repeat/shuffle without changing timer', as
   expect(saved.shuffle).toBe(true)
   expect(saved.repeat).toBe(false)
   expect(mocks.timer.state).toBe('running')
+})
+
+it('waits for the new owner library before automatic playback and resets absent preferences', async () => {
+  const { access, music } = await setup()
+  music.focused = true
+  music.setEnabled(true)
+  music.toggleShuffle()
+  music.toggleRepeat()
+  access.transition('waiting')
+  localStorage.setItem(
+    MUSIC_KEY,
+    JSON.stringify({ enabled: true, selected: 'Stillwater', volume: 0.2 }),
+  )
+  let finish!: (files: Awaited<ReturnType<typeof musicFiles>>) => void
+  vi.mocked(musicFiles).mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve
+    }),
+  )
+  mocks.play.mockClear()
+  access.transition('owner')
+  access.hydrated = true
+  await nextTick()
+  expect(mocks.play).not.toHaveBeenCalled()
+  expect(music.shuffle).toBe(false)
+  expect(music.repeat).toBe(true)
+  finish([])
+  await nextTick()
+  await nextTick()
+  expect(mocks.play).toHaveBeenCalledTimes(1)
 })

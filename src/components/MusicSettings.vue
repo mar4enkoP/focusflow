@@ -4,6 +4,7 @@ import { useMusicStore } from '@/stores/music'
 import { useWorkspaceAccessStore } from '@/stores/workspaceAccess'
 import { t } from '@/i18n'
 import MusicMetadataEditor from './MusicMetadataEditor.vue'
+import SettingsSurface from './SettingsSurface.vue'
 import AppIcon from './AppIcon.vue'
 const music = useMusicStore()
 const access = useWorkspaceAccessStore()
@@ -94,7 +95,9 @@ onBeforeUnmount(music.endPreview)
       ><div :key="music.category">
         <div class="tracks" role="group" :aria-label="t('Music library')">
           <div
-            v-for="track in music.visibleTracks"
+            v-for="track in music.visibleTracks.filter(
+              (item) => music.category === 'music' || !item.id.startsWith('music:'),
+            )"
             :key="track.id"
             class="track"
             :class="{ selected: music.selected === track.id }"
@@ -140,32 +143,34 @@ onBeforeUnmount(music.endPreview)
             </button>
           </div>
         </div>
-        <Transition
-          name="library-content"
-          mode="out-in"
-          @before-leave="(element) => element.setAttribute('inert', '')"
+        <SettingsSurface
+          spacious
+          v-if="draft || editing"
+          v-slot="{ close }"
+          :busy="music.busy"
+          :title="t(draft ? 'Import music' : 'Edit track')"
+          @close="!music.busy && closeEditor()"
         >
           <MusicMetadataEditor
-            v-if="draft || editing"
             :key="draft ? `import-${importRevision}` : editing"
             :file="draft"
             :track-id="editing"
             :category="music.category"
-            @close="closeEditor"
+            @close="close"
           />
-          <div v-else key="import">
-            <button
-              ref="importButton"
-              class="import"
-              type="button"
-              :disabled="!access.canEdit || music.busy"
-              @click="input?.click()"
-            >
-              <AppIcon name="plus" />{{ t('Import music') }}
-            </button>
-            <p class="hint">{{ t('Browser-supported audio · up to 30 MB · 20 tracks') }}</p>
-          </div>
-        </Transition>
+        </SettingsSurface>
+        <div v-else-if="music.category === 'music'" key="import">
+          <button
+            ref="importButton"
+            class="import"
+            type="button"
+            :disabled="!access.canEdit || music.busy"
+            @click="input?.click()"
+          >
+            <AppIcon name="up" />{{ t('Import music') }}
+          </button>
+          <p class="hint">{{ t('Browser-supported audio · up to 30 MB · 20 tracks') }}</p>
+        </div>
         <input ref="input" class="file-input" type="file" @change="importTrack" /></div
     ></Transition>
     <div class="music-volume">

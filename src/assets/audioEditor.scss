@@ -1,0 +1,116 @@
+header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  min-width: 0;
+  > div {
+    min-width: 0;
+  }
+}
+.eyebrow {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+h2 {
+  margin: 8px 0 0;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+button {
+  min-height: 36px;
+  border-radius: 10px;
+  font-size: 11px;
+  padding: 8px 14px;
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-highlight);
+  transition:
+    background 220ms ease,
+    border-color 220ms ease;
+  &:hover:not(:disabled) {
+    background: var(--glass-hover);
+    border-color: var(--form-glass-edge);
+  }
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+label,
+.duration {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+  min-width: 0;
+}
+input:not([type='checkbox']):not([type='file']) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background: #ffffff04;
+  border: 1px solid var(--glass-edge);
+  border-radius: 10px;
+  padding: 11px 12px;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  transition:
+    background 220ms ease,
+    border-color 220ms ease;
+  &:focus {
+    background: var(--glass-fill);
+    border-color: var(--form-glass-edge);
+  }
+}
+input[type='number'] {
+  font-variant-numeric: tabular-nums;
+}
+p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 0;
+}
+footer,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 20px;
+  button:last-child {
+    background: var(--glass-hover);
+    border-color: var(--form-glass-edge);
+  }
+}
+.file-input {
+  display: none;
+}
+@media (max-width: 460px) {
+  h2 {
+    font-size: 18px;
+  }
+  button {
+    padding: 8px 10px;
+  }
+  footer,
+  .actions {
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

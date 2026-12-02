@@ -6,10 +6,18 @@ import DataSettings from './DataSettings.vue'
 import MusicSettings from './MusicSettings.vue'
 import NotificationSettings from './NotificationSettings.vue'
 import { language, setLanguage, type Language } from '@/i18n'
-import { nextTick, onBeforeUnmount, ref, useId } from 'vue'
+import { nextTick, onBeforeUnmount, ref, useId, provide, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
+import { settingsSurfaceKey } from './settingsSurface'
+const surfaceTarget = ref<HTMLElement>()
+const surfaceActive = ref(false)
+provide(settingsSurfaceKey, { target: surfaceTarget, active: surfaceActive })
 
 const emit = defineEmits<{ preview: [active: boolean]; motion: [] }>()
+watch(surfaceActive, (active) => {
+  emit('preview', active)
+  emit('motion')
+})
 const languageNames = { en: 'English', ru: 'Русский', de: 'Deutsch' }
 const pendingLanguage = ref<Language>()
 const previewVisible = ref(false)
@@ -74,8 +82,8 @@ const section = defineModel<'Appearance' | 'Data' | 'Language' | 'Music' | 'Noti
   <div class="settings-shell">
     <div
       class="settings-layout"
-      :class="{ 'preview-hidden': pendingLanguage }"
-      :inert="!!pendingLanguage"
+      :class="{ 'preview-hidden': pendingLanguage || surfaceActive }"
+      :inert="!!pendingLanguage || surfaceActive"
     >
       <aside :aria-label="t('Settings sections')">
         <button
@@ -147,6 +155,7 @@ const section = defineModel<'Appearance' | 'Data' | 'Language' | 'Music' | 'Noti
         </section>
       </Transition>
     </div>
+    <div ref="surfaceTarget" class="surface-target"></div>
     <Transition name="language-preview" @after-leave="finishConfirmation">
       <div
         v-if="previewVisible"

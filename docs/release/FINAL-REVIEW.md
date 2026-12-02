@@ -1,15 +1,16 @@
 # Publication review and historical audit
 
-## Current documentation status — 2026-12-01
+## Current release preparation — 2026-12-02
 
-v1.0.0 and v1.1.0 are officially published. v1.2.0 — Localization & Settings
-was published on 2026-11-30. v1.3.0 — Notification Sounds is implemented and being
-prepared for publication; package and lockfile metadata now read 1.3.0.
-Music & Atmosphere is planned next for v1.4.0 and is not implemented.
-See the [English v1.3.0 release draft](v1.3.0.md) and
-[separate confirmed verification runs](../../RELIABILITY.md#v130-verification-status).
-Final release-revision verification, a current security audit and deployment parity
-are not claimed by this documentation update.
+v1.0.0, v1.1.0 and v1.2.0 are published (v1.2.0 on 2026-11-30).
+The local tag history includes v1.3.0. Package and lockfile now read 1.4.0.
+Music & Atmosphere is implemented and in Feature Freeze, not yet published.
+See [v1.4.0 release notes](v1.4.0.md) and
+[current verification](../../RELIABILITY.md#v140-release-verification).
+Open Graph text metadata is present. The existing favicon is retained; no social
+preview image is invented. README screenshots now show the local v1.4.0 candidate; old media remain in the
+documented archive and are no longer used to illustrate the current interface.
+Hosted demo availability does not establish parity with this local candidate.
 
 The public-viewing/no-general-license decision remains unchanged. Historical
 email exposure and reference/asset decisions were settled in the 2026-11-23

@@ -27,7 +27,7 @@ Settings scenarios cover theme locking/selection, backups and confirmed Russian
 switching with persistence. Settings opens on Language; theme scenarios explicitly
 select Appearance. Unit/component tests additionally cover German lookup,
 preferences, confirmation/cancellation and theme status. This is not exhaustive
-three-language browser coverage. No tests were run for this documentation update.
+three-language browser coverage. Current run totals are recorded in RELIABILITY.md.
 
 ## What is checked
 
@@ -97,5 +97,8 @@ coverage remain outside this smoke suite. Older application versions that do not
 use the shared lock can still write; users must close or reload pre-fix tabs.
 LocalStorage's three keys also remain separate writes rather than one transaction.
 
-The separate pre-release results are recorded in [RELIABILITY.md](../../RELIABILITY.md#v130-verification-status).
-They do not replace final verification of the v1.3.0 release revision.
+The separate pre-release results are recorded in [RELIABILITY.md](../../RELIABILITY.md#v140-release-verification).
+They distinguish automated coverage from required real-device checks.
+Music tests cover import/edit/preview/delete, reload persistence, ownership-gated
+focus playback, stable editor headings and no sound-editor scrolling at
+1440×900, 1280×720 and 390×600.

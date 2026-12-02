@@ -4,8 +4,8 @@
 
 - v1.0.0 and v1.1.0: officially published.
 - v1.2.0 — Localization & Settings: published on 2026-11-30.
-- v1.3.0 — Notification Sounds: implemented; local release preparation, final revision verification pending.
-- v1.4.0 — Music & Atmosphere: implemented locally; not yet published.
+- v1.3.0 — Notification Sounds: implemented; present in local release tags.
+- v1.4.0 — Music & Atmosphere: release candidate; Feature Freeze, not yet published.
 
 M1–M6 are implemented. M7's session planner and analytics are implemented;
 month summaries and a general calendar/day-assignment interface are not present.
@@ -22,6 +22,13 @@ For every implementation milestone, run relevant Vitest tests in one-shot mode,
 `npm run build` (including type checking), and lint/format review of changed code.
 Manually verify the affected user flow. The requirements below add milestone-specific
 checks; do not introduce test dependencies solely to satisfy this document.
+
+## Feature Freeze
+
+The active feature-development phase ends with v1.4.0. Further work is limited to
+confirmed defects, security, compatibility and documentation. M9 remains a historical
+future idea, not a committed next release. Release requires manual real-device audio
+and deployment checks in addition to the automated gates in RELIABILITY.md.
 
 ## M1 (implemented) — Task management
 

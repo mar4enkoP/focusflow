@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { t } from '@/i18n'
+import AudioWaveform from './AudioWaveform.vue'
 import { decodeSource, fragment, wav, waveform } from '@/audio/audioFragment'
 import { useNotificationsStore } from '@/stores/notifications'
 import { useWorkspaceAccessStore } from '@/stores/workspaceAccess'
@@ -17,24 +18,12 @@ const normalize = ref(false)
 const error = ref('')
 const loading = ref(true)
 const saving = ref(false)
-const svg = ref<SVGSVGElement>()
 const limit = notifications.audibleMode === 'chime' ? 5 : 30
 const generation = access.generation
 let alive = true
-let dragging: 'start' | 'end' | undefined
 const duration = computed(() => source.value?.duration ?? 0)
 const minimum = computed(() => Math.min(0.01, duration.value))
-const left = computed(() => (duration.value ? (start.value / duration.value) * 400 : 0))
-const right = computed(() => (duration.value ? (end.value / duration.value) * 400 : 0))
 const allowed = computed(() => access.canEdit && access.generation === generation && !saving.value)
-const path = computed(() =>
-  peaks.value
-    .map(
-      (peak, i) =>
-        `M${(i * 400) / peaks.value.length + 1} ${40 - peak * 30}v${Math.max(1, peak * 60)}`,
-    )
-    .join(' '),
-)
 onMounted(async () => {
   try {
     if (!validAudioFile(props.file)) throw new Error('size')
@@ -90,30 +79,6 @@ function change(edge: 'start' | 'end' | 'length', value: number) {
 function numberInput(edge: 'start' | 'end' | 'length', event: Event) {
   change(edge, (event.target as HTMLInputElement).valueAsNumber)
 }
-function position(event: PointerEvent) {
-  if (!dragging || !svg.value) return
-  const bounds = svg.value.getBoundingClientRect()
-  change(dragging, ((event.clientX - bounds.left) / bounds.width) * duration.value)
-}
-function begin(edge: 'start' | 'end', event: PointerEvent) {
-  if (!allowed.value) return
-  dragging = edge
-  svg.value?.setPointerCapture(event.pointerId)
-  position(event)
-}
-function keyboard(edge: 'start' | 'end', event: KeyboardEvent) {
-  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
-  event.preventDefault()
-  const value = edge === 'start' ? start.value : end.value
-  change(
-    edge,
-    event.key === 'Home'
-      ? 0
-      : event.key === 'End'
-        ? duration.value
-        : value + (event.key === 'ArrowLeft' ? -1 : 1) * (event.shiftKey ? 1 : 0.1),
-  )
-}
 function processed() {
   return fragment(source.value!, start.value, end.value, limit, normalize.value)
 }
@@ -152,8 +117,11 @@ async function save() {
 <template>
   <section class="fragment-editor" :aria-label="t('Audio fragment')" :aria-busy="loading || saving">
     <header>
-      <span class="filename">{{ file.name }}</span
-      ><button type="button" @click="emit('close')">{{ t('Cancel') }}</button>
+      <div class="heading">
+        <span class="eyebrow">{{ t('Import sound') }}</span>
+        <h2>{{ file.name }}</h2>
+      </div>
+      <button type="button" :disabled="saving" @click="emit('close')">{{ t('Cancel') }}</button>
     </header>
     <p v-if="loading" role="status">{{ t('Decoding audio…') }}</p>
     <template v-if="source">
@@ -161,57 +129,23 @@ async function save() {
         {{ t('Drag the edges or enter times in seconds.') }} {{ t('Maximum fragment') }}:
         {{ limit }} s
       </p>
-      <svg
-        ref="svg"
-        class="waveform"
-        viewBox="0 0 400 80"
-        preserveAspectRatio="none"
-        :aria-label="t('Audio waveform')"
-        @pointermove="position"
-        @pointerup="dragging = undefined"
-        @pointercancel="dragging = undefined"
-        @lostpointercapture="dragging = undefined"
-      >
-        <path :d="path" class="wave" />
-        <rect :x="left" y="2" :width="Math.max(1, right - left)" height="76" rx="4" class="range" />
-        <g
-          v-for="edge in ['start', 'end'] as const"
-          :key="edge"
-          role="slider"
-          :tabindex="allowed ? 0 : -1"
-          :aria-label="t(edge === 'start' ? 'Fragment start' : 'Fragment end')"
-          :aria-valuemin="edge === 'start' ? 0 : start + minimum"
-          :aria-valuemax="edge === 'start' ? duration - minimum : Math.min(duration, start + limit)"
-          :aria-valuenow="edge === 'start' ? start : end"
-          :aria-disabled="!allowed"
-          @pointerdown.prevent="begin(edge, $event)"
-          @keydown="keyboard(edge, $event)"
-        >
-          <rect
-            :x="(edge === 'start' ? left : right) - 7"
-            :y="edge === 'start' ? 40 : 0"
-            width="14"
-            height="40"
-            fill="transparent"
-          />
-          <line
-            :x1="edge === 'start' ? left : right"
-            :x2="edge === 'start' ? left : right"
-            y1="4"
-            y2="76"
-            class="handle"
-          />
-        </g>
-      </svg>
+      <AudioWaveform
+        :peaks="peaks"
+        :duration="duration"
+        :start="start"
+        :end="end"
+        :disabled="!allowed"
+        @change="change"
+      />
       <div class="times">
         <label
           >{{ t('Fragment start')
           }}<input
             type="number"
-            step="0.01"
+            step="1"
             min="0"
             :max="duration - minimum"
-            :value="Number(start.toFixed(3))"
+            :value="Math.round(start)"
             :disabled="!allowed"
             @input="numberInput('start', $event)"
         /></label>
@@ -219,10 +153,10 @@ async function save() {
           >{{ t('Fragment end')
           }}<input
             type="number"
-            step="0.01"
+            step="1"
             :min="start + minimum"
             :max="Math.min(duration, start + limit)"
-            :value="Number(end.toFixed(3))"
+            :value="Math.round(end)"
             :disabled="!allowed"
             @input="numberInput('end', $event)"
         /></label>
@@ -230,10 +164,10 @@ async function save() {
           >{{ t('Fragment length')
           }}<input
             type="number"
-            step="0.01"
+            step="1"
             :min="minimum"
             :max="Math.min(limit, duration - start)"
-            :value="Number((end - start).toFixed(3))"
+            :value="Math.round(end - start)"
             :disabled="!allowed"
             @input="numberInput('length', $event)"
         /></label>
@@ -259,96 +193,108 @@ async function save() {
 </template>
 
 <style scoped lang="scss">
+@use '@/assets/audioEditor';
 .fragment-editor {
-  margin-top: 16px;
-  padding: 14px;
-  border: 1px solid var(--glass-edge);
-  border-radius: 14px;
-  background: var(--glass-fill);
-  box-shadow: var(--glass-highlight);
-  font-size: 11px;
-}
-header {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  justify-content: space-between;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  gap: 22px;
 }
-.filename {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-button {
-  border-radius: 9px;
-  font-size: 11px;
+header button {
   flex-shrink: 0;
 }
-p,
-label {
-  color: var(--muted);
-  line-height: 1.6;
-}
-.waveform {
-  display: block;
-  width: 100%;
-  height: 90px;
-  overflow: visible;
-  touch-action: none;
-  margin: 14px 0;
-}
-.wave {
-  stroke: var(--muted);
-  stroke-width: 1;
-  opacity: 0.5;
-}
-.range {
-  fill: #ffffff10;
-  stroke: var(--form-glass-edge);
-}
-.handle {
-  stroke: var(--text);
-  stroke-width: 2;
-}
-g {
-  cursor: ew-resize;
-}
-g:focus-visible {
-  outline: none;
-  .handle {
-    stroke-width: 4;
-  }
+.hint {
+  margin-top: 2px;
 }
 .times {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.times input {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  background: var(--form-glass-fill);
-  border: 1px solid var(--form-glass-edge);
-  border-radius: 7px;
-  color: var(--text);
-  padding: 7px 4px;
-  font: inherit;
+  gap: 14px;
 }
 .normalize {
   display: flex;
-  gap: 8px;
   align-items: center;
-  margin: 12px 0;
+  gap: 10px;
+  cursor: pointer;
+}
+.normalize input {
+  appearance: none;
+  position: relative;
+  width: 30px;
+  height: 18px;
+  margin: 0;
+  border: 1px solid var(--glass-edge);
+  border-radius: 12px;
+  background: var(--glass-fill);
+  transition: background 250ms ease;
+  &::before {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    top: 3px;
+    left: 3px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition:
+      transform 250ms var(--motion-ease),
+      background 250ms ease;
+  }
+  &:checked {
+    background: var(--glass-hover);
+    &::before {
+      transform: translateX(12px);
+      background: var(--text);
+    }
+  }
+}
+
+// Let the waveform absorb height changes instead of pushing actions outside the panel.
+.fragment-editor {
+  min-height: 0;
+  gap: clamp(6px, 2.5cqh, 14px);
+}
+.fragment-editor > :not(.audio-waveform) {
+  flex-shrink: 0;
+}
+.fragment-editor :deep(.audio-waveform) {
+  flex: 1 1 100px;
+  min-height: 48px;
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+}
+.fragment-editor :deep(.waveform) {
+  flex: 1;
+  min-height: 24px;
+  height: 0;
+}
+.fragment-editor :deep(.ruler) {
+  margin-top: 8px;
 }
 .actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  padding-top: 4px;
+  margin-top: 0;
 }
-@media (max-width: 380px) {
+@container (max-height: 380px) {
+  h2 {
+    font-size: 17px;
+    margin-top: 4px;
+  }
+  .times input {
+    padding: 7px 10px;
+  }
+  .times label {
+    gap: 4px;
+  }
+  .hint {
+    font-size: 10px;
+  }
+}
+@media (max-width: 460px) {
   .times {
-    grid-template-columns: 1fr;
+    gap: 8px;
   }
 }
 </style>

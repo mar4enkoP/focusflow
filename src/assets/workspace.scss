@@ -86,3 +86,22 @@
     padding: 10px 12px;
   }
 }
+
+// Shared import actions across sound and music settings.
+.notification-settings .import,
+.music-settings .import {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 11px;
+  background: var(--glass-fill);
+  border: 1px solid var(--form-glass-edge);
+  box-shadow: var(--glass-highlight);
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}

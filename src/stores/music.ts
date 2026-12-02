@@ -18,6 +18,7 @@ export const useMusicStore = defineStore('music', () => {
   const selected = ref<string>(musicPresets[0])
   const volume = ref(0.35)
   const files = ref<MusicFile[]>([])
+  const libraryReady = ref(false)
   const focused = ref(false)
   const playing = ref(false)
   const previewing = ref('')
@@ -45,7 +46,12 @@ export const useMusicStore = defineStore('music', () => {
   )
   const active = computed(
     () =>
-      access.canEdit && focused.value && !!timer.task && !timer.task.completed && timer.isFocusing,
+      access.canEdit &&
+      libraryReady.value &&
+      focused.value &&
+      !!timer.task &&
+      !timer.task.completed &&
+      timer.isFocusing,
   )
   const audio = createMusicAudio(() => {
     stop()
@@ -177,11 +183,14 @@ export const useMusicStore = defineStore('music', () => {
     }
   }
   async function hydrate() {
+    libraryReady.value = false
     stop(true)
     const ticket = ++libraryEpoch
     enabled.value = false
     selected.value = musicPresets[0]
     volume.value = 0.35
+    shuffle.value = false
+    repeat.value = true
     paused.value = false
     try {
       const value = JSON.parse(localStorage.getItem(MUSIC_KEY) ?? 'null')
@@ -207,7 +216,9 @@ export const useMusicStore = defineStore('music', () => {
     } catch {
       if (ticket === libraryEpoch) notice.value = 'Music library is unavailable.'
     }
-    if (ticket === libraryEpoch) reconcile()
+    if (ticket === libraryEpoch && access.canEdit && !closed) {
+      libraryReady.value = true
+    }
   }
   async function importFile(
     file: File,
@@ -305,6 +316,7 @@ export const useMusicStore = defineStore('music', () => {
       if (writable) void hydrate()
       else {
         libraryEpoch++
+        libraryReady.value = false
         stop(true)
       }
     },
